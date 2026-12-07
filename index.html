@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#079f98">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>AWA KIDS · Control del miniclub</title>
+  <style>
+    :root{
+      --teal:#079f98;--teal-dark:#087f7a;--teal-deep:#006e69;--ink:#253b3a;--muted:#718381;
+      --paper:#f7fcfb;--line:#dcecea;--green:#e6f5f2;--green-ink:#087f7a;
+      --lilac:#eaf7f6;--lilac-ink:#087f7a;--blue:#e8f4f4;--blue-ink:#276b70;
+      --shadow:0 8px 24px rgba(0,105,100,.09);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#f1f9f8;color:var(--ink);font-family:"Montserrat","Avenir Next",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
+    header{background:linear-gradient(125deg,#087d78,#09aaa1);color:white;border-radius:24px;padding:22px 24px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:14px}.logo-placeholder{width:62px;height:62px;border:1px solid #ffffff66;border-radius:15px;overflow:hidden;background:#ffffff18;display:grid;place-items:center;flex:none}.logo-placeholder img{width:100%;height:100%;object-fit:cover}
+    h1{font-size:25px;letter-spacing:.16em;margin:0;font-weight:600}.subtitle{font-size:10px;opacity:.9;margin-top:5px;letter-spacing:.16em}
+    .header-right{text-align:right;font-size:13px}.header-right strong{display:block;font-size:15px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 2px 14px;flex-wrap:wrap}
+    .day{display:flex;align-items:center;gap:10px}.day input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:white;color:var(--ink)}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+    .btn:active{transform:scale(.98)}.primary{background:var(--teal-dark);color:white}.secondary{background:white;color:var(--teal-deep);border:1px solid var(--line)}.soft{background:#e5f5f3;color:var(--teal-deep)}.danger{background:#fff0f0;color:#9b3333}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .notice{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:10px 13px;border-radius:12px;margin-bottom:16px}
+    .mode-banner{border:2px solid #d88a24;background:#fff7e8;color:#75430b;border-radius:16px;padding:16px 18px;margin:18px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .mode-banner strong{display:block;font-size:16px}.mode-banner p{margin:5px 0 0;font-size:13px;line-height:1.45}
+    .mode-banner.official{border-color:#38a58e;background:#eaf8f4;color:#075e50}
+    .screen-warning{border-radius:10px;background:#fff2d8;color:#75430b;border:1px solid #f0d39b;padding:10px 12px;font-size:12px;line-height:1.45;margin:10px 0}
+    .login-warning{margin:0 0 17px;padding:12px;border-radius:12px;background:#fff2d8;border:1px solid #f0d39b;color:#75430b;font-size:12px;line-height:1.5;text-align:left}
+    .test-stamp{display:inline-block;background:#fff0d2;color:#8a510c;border:1px solid #efd29b;border-radius:6px;padding:2px 6px;font-size:9px;font-weight:900;letter-spacing:.06em;margin-left:6px}
+    .zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+    .zone{background:#fff;border:1px solid var(--line);border-radius:var(--radius);min-height:290px;box-shadow:0 3px 14px rgba(48,27,59,.035);overflow:hidden}
+    .zone-head{padding:15px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .zone-title{display:flex;align-items:center;gap:9px;font-weight:800}.zone-title .emoji{font-size:21px}
+    .count{font-size:12px;font-weight:800;border-radius:30px;padding:4px 9px;background:#f1eef3;color:#625b68}
+    .zone[data-zone="Parque"] .zone-head{background:#f4f8f1}.zone[data-zone="Aula"] .zone-head{background:#f7f3fa}.zone[data-zone="Fuera"] .zone-head{background:#f2f6f9}
+    .zone-body{padding:12px;display:grid;gap:10px;min-height:225px}
+    .zone-body.drag-over{background:#e8f8f6;outline:2px dashed #36aaa3;outline-offset:-5px}
+    .empty{color:#aaa2ad;font-size:13px;text-align:center;padding:35px 10px}
+    .child{border:1px solid #e8e3ea;border-radius:14px;background:white;padding:11px 12px;box-shadow:0 2px 7px rgba(30,20,40,.035);position:relative;cursor:grab;user-select:none}
+    .child.selected{border:2px solid var(--teal);background:#f1fbfa;padding:10px 11px}
+    .child-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .child-name{font-weight:800;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+    .child-meta{font-size:11px;color:var(--muted);margin-top:5px}
+    .clothes{display:flex;gap:5px;margin-top:9px}.swatch{height:9px;flex:1;border-radius:5px;border:1px solid #00000012;min-width:12px}
+    .child-buttons{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .mini{border:1px solid var(--line);background:#faf9fb;color:#087f7a;border-radius:9px;padding:6px 8px;font-size:11px;font-weight:700}
+    .mini:hover{background:#e5f5f3}
+    .check{width:18px;height:18px;accent-color:var(--teal);flex:none}
+    .bulkbar{display:none;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #d9c9e2;border-radius:15px;padding:12px 14px;margin:0 0 15px;box-shadow:var(--shadow);flex-wrap:wrap}
+    .bulkbar.show{display:flex}.bulk-left{font-size:14px;font-weight:700}
+    .bulk-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-top:18px}
+    .panel h2{font-size:17px;margin:0 0 12px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .archive-list{display:grid;gap:9px;margin-top:12px}.archive-day{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fbfefd}.archive-day strong{display:block;font-size:14px}.archive-day .small{margin-top:4px}.archive-day button{flex:none}.archive-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
+    .history-table{width:100%;border-collapse:collapse;font-size:13px}.history-table th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:10px 8px;border-bottom:1px solid var(--line)}.history-table td{padding:10px 8px;border-bottom:1px solid #f0edf2;vertical-align:top}.history-table tr:last-child td{border-bottom:0}
+    .tag{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800;background:#f0edf2;color:#5d5363}.tag.entry{background:#edf5e9;color:#426a36}.tag.move{background:#f1eafa;color:#68477b}.tag.exit{background:#eaf1f6;color:#41647e}
+    .muted{color:var(--muted)}.small{font-size:12px}
+    dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 28px));box-shadow:0 20px 70px #24132f55;color:var(--ink)}
+    dialog::backdrop{background:#21162a88;backdrop-filter:blur(3px)}
+    .modal{padding:22px}.modal h2{margin:0 0 5px;font-size:21px}.modal p{margin:0 0 17px;color:var(--muted);font-size:13px;line-height:1.45}
+    label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px;color:#514858}
+    input[type=text],textarea,select{width:100%;border:1px solid #ded7e3;border-radius:11px;padding:11px 12px;background:#fff;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:#45b9b1;box-shadow:0 0 0 3px #e0f5f3}
+    textarea{min-height:112px;resize:vertical}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.color-input{height:42px;width:100%;border:1px solid var(--line);border-radius:10px;padding:4px;background:white}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+    .footer-note{margin-top:16px;color:#827b87;font-size:11px;line-height:1.5}
+    .login{position:fixed;inset:0;background:#eaf7f5;z-index:10;display:grid;place-items:center;padding:20px}.login-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;width:min(390px,100%);box-shadow:var(--shadow);text-align:center}.login-logo{width:112px;height:112px;object-fit:cover;border-radius:18px;margin:0 auto 15px;display:block}.login-card h2{letter-spacing:.16em;color:var(--teal-deep)}.login-card h2{margin:0 0 6px}.login-card p{color:var(--muted);font-size:13px;margin:0 0 18px}
+    .undo-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;background:#183f3d;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 35px #003d3a44;display:flex;align-items:center;gap:14px;width:min(520px,calc(100% - 24px));justify-content:space-between;font-size:13px}
+    .undo-toast button{border:1px solid #ffffff66;background:#fff;color:#087f7a;border-radius:9px;padding:8px 12px;font-weight:800;white-space:nowrap}
+    .hidden{display:none!important}
+    @media(max-width:760px){.archive-day{align-items:flex-start}.archive-day button{padding:9px 10px}.app{padding:12px 12px 30px}header{padding:17px;border-radius:19px}.header-right{display:none}.zones{grid-template-columns:1fr;gap:11px}.zone{min-height:160px}.zone-body{min-height:90px;grid-template-columns:repeat(2,minmax(0,1fr))}.empty{grid-column:1/-1;padding:20px}.toolbar{align-items:flex-start}.actions{width:100%}.actions .btn{flex:1}.history-table{min-width:650px}.history-wrap{overflow-x:auto}.child-buttons .mini{font-size:10px}.row2{grid-template-columns:1fr 1fr}}
+    @media(max-width:390px){.zone-body{grid-template-columns:1fr}.day{width:100%;justify-content:space-between}.day input{max-width:165px}.btn{padding:10px 11px}}
+    @media print{body{background:white}.app{max-width:none;padding:0}header,.toolbar,.notice,.bulkbar,.child-buttons,.footer-note,.no-print{display:none!important}.zones{gap:8px}.zone{box-shadow:none;break-inside:avoid}.panel{box-shadow:none;break-inside:avoid}.history-wrap{overflow:visible}.history-table{min-width:0;font-size:10px}header{display:block}}
+  </style>
+</head>
+<body>
+  <div id="login" class="login">
+    <div class="login-card">
+      <img class="login-logo" src="https://i.postimg.cc/C1N4CMCB/images-(43).jpg" alt="AWA KIDS">
+      <h2>AWA KIDS</h2>
+      <p>Control de entradas y salidas del miniclub</p>
+      <div class="login-warning"><strong>MODO PRUEBA</strong><br>Actualmente no se están registrando niños oficialmente. La jornada solo comenzará cuando se confirme desde la aplicación.</div>
+      <label for="worker">¿Quién eres?</label>
+      <input id="worker" type="text" placeholder="Escribe tu nombre" autocomplete="name" maxlength="60">
+      <button class="btn primary" style="width:100%;margin-top:14px" id="startBtn">Entrar en AWA KIDS</button>
+    </div>
+  </div>
+
+  <div id="undoToast" class="undo-toast hidden" role="status"><span id="undoMessage">Acción registrada</span><button id="undoBtn" type="button">↶ Deshacer</button></div>
+
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-placeholder"><img src="https://i.postimg.cc/C1N4CMCB/images-(43).jpg" alt="AWA KIDS"></div>
+        <div><h1>AWA KIDS</h1><div class="subtitle">CONTROL DE ENTRADAS Y SALIDAS</div></div>
+      </div>
+      <div class="header-right"><span>Trabajando como</span><strong id="activeWorker">—</strong><button class="mini" id="changeWorker" style="margin-top:7px">Cambiar trabajador</button></div>
+    </header>
+
+    <section id="modeBanner" class="mode-banner" aria-live="polite">
+      <div><strong id="modeTitle">MODO PRUEBA</strong><p id="modeText">Actualmente no se están registrando niños oficialmente.</p></div>
+      <button class="btn primary" id="startDayBtn" type="button">Iniciar jornada</button>
+    </section>
+    <div class="toolbar">
+      <div class="day"><strong>Jornada</strong><input type="date" id="dayPicker"></div>
+      <div class="actions">
+        <button class="btn primary" id="newEntry">＋ Nueva entrada</button>
+        <button class="btn secondary" id="bulkMode">☑ Movimiento múltiple</button>
+        <button class="btn secondary" id="exportBtn">⇩ Extraer registros</button>
+      </div>
+    </div>
+
+    <div class="notice" id="dayNotice">Jornada de hoy. Los cambios se guardan automáticamente en este dispositivo.</div>
+    <div class="bulkbar" id="bulkbar">
+      <div class="bulk-left"><strong>MODO PRUEBA si la jornada no está iniciada.</strong><br><span id="selectedCount">0</span> niños seleccionados</div>
+      <div class="bulk-actions">
+        <button class="btn soft" data-bulk="Parque">🌳 Parque</button>
+        <button class="btn soft" data-bulk="Aula">🎨 Aula</button>
+        <button class="btn soft" data-bulk="Fuera">🚪 Fuera</button>
+        <button class="btn secondary" id="cancelBulk">Cancelar</button>
+      </div>
+    </div>
+
+    <section class="zones" aria-label="Zonas del miniclub">
+      <div class="zone" data-zone="Parque">
+        <div class="zone-head"><div class="zone-title"><span class="emoji">🌳</span> PARQUE</div><span class="count" id="count-Parque">0</span></div>
+        <div class="zone-body" id="zone-Parque"></div>
+      </div>
+      <div class="zone" data-zone="Aula">
+        <div class="zone-head"><div class="zone-title"><span class="emoji">🎨</span> AULA</div><span class="count" id="count-Aula">0</span></div>
+        <div class="zone-body" id="zone-Aula"></div>
+      </div>
+      <div class="zone" data-zone="Fuera">
+        <div class="zone-head"><div class="zone-title"><span class="emoji">🚪</span> FUERA</div><span class="count" id="count-Fuera">0</span></div>
+        <div class="zone-body" id="zone-Fuera"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="archivePanel">
+      <div class="history-head">
+        <div>
+          <h2 style="margin-bottom:3px">🗂️ Registros anteriores</h2>
+          <div class="small muted">Consulta jornadas anteriores sin modificar sus datos.</div>
+        </div>
+        <span class="count" id="archiveCount">0 jornadas</span>
+      </div>
+      <div class="archive-list" id="archiveList">
+        <div class="archive-empty">Todavía no hay jornadas anteriores guardadas en este dispositivo.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="history-head">
+        <div><h2 style="margin-bottom:3px">📋 Historial de movimientos</h2><div class="small muted">Todos los movimientos de esta jornada, del más reciente al más antiguo.</div></div>
+        <span class="count" id="historyCount">0 movimientos</span>
+      </div>
+      <div class="history-wrap" style="margin-top:10px">
+        <table class="history-table">
+          <thead><tr><th>Hora</th><th>Niño/a</th><th>Movimiento</th><th>Zona</th><th>Registrado por</th></tr></thead>
+          <tbody id="historyBody"><tr><td colspan="5" class="muted">Todavía no hay movimientos.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="footer-note">Versión previa a Supabase: los datos y las jornadas anteriores se guardan únicamente en este navegador. Para compartir registros entre dispositivos y disponer de un archivo común y seguro, será necesario conectar Supabase antes de utilizar AWA KIDS con datos reales.</div>
+    </section>
+  </main>
+
+  <dialog id="startDayDialog">
+    <div class="modal">
+      <h2>Iniciar jornada</h2>
+      <p id="startDayQuestion">¿Está seguro de que desea iniciar la jornada de hoy?</p>
+      <div class="screen-warning"><strong>Importante:</strong> al confirmar, terminará el modo prueba y comenzará el registro oficial. Los niños y movimientos de simulación se eliminarán para empezar la jornada limpia.</div>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="startDayDialog">Seguir en modo prueba</button><button type="button" class="btn primary" id="confirmStartDay">Sí, iniciar jornada</button></div>
+    </div>
+  </dialog>
+  <dialog id="entryDialog">
+    <form class="modal" id="entryForm">
+      <h2>Nueva entrada</h2><div class="screen-warning" id="entryModeWarning">MODO PRUEBA: esta entrada no es un registro oficial.</div><p>Escribe un nombre por línea. Puedes registrar a varios niños de una vez.</p>
+      <label for="names">Nombres de los niños y niñas *</label>
+      <textarea id="names" required placeholder="Lucía&#10;Mateo&#10;Daniel"></textarea>
+      <label for="description">Descripción (opcional)</label>
+      <input type="text" id="description" maxlength="120" placeholder="Ej. camiseta de Mickey">
+      <div class="row2">
+        <div><label for="topColor">Color de arriba (opcional)</label><input class="color-input" type="color" id="topColor" value="#d95c72"></div>
+        <div><label for="bottomColor">Color de abajo (opcional)</label><input class="color-input" type="color" id="bottomColor" value="#263f68"></div>
+      </div>
+      <label for="entryZone">¿A qué zona entran? *</label>
+      <select id="entryZone"><option>Parque</option><option>Aula</option></select>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="entryDialog">Cancelar</button><button class="btn primary" type="submit">Registrar entrada</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="moveDialog">
+    <form class="modal" id="moveForm">
+      <h2 id="moveTitle">Mover niño/a</h2><div class="screen-warning" id="moveModeWarning">MODO PRUEBA: este movimiento no es un registro oficial.</div><p id="moveDescription">Confirma el cambio de zona.</p>
+      <label for="moveDestination">Destino</label>
+      <select id="moveDestination"><option>Parque</option><option>Aula</option><option>Fuera</option></select>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="moveDialog">Cancelar</button><button class="btn primary" type="submit">Confirmar movimiento</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form class="modal" id="editForm">
+      <h2>Detalles de la tarjeta</h2><p>Los colores y la descripción son opcionales y se pueden completar más tarde.</p>
+      <label for="editName">Nombre</label><input type="text" id="editName" required maxlength="80">
+      <label for="editDescription">Descripción</label><input type="text" id="editDescription" maxlength="120" placeholder="Ej. camiseta de Mickey">
+      <div class="row2"><div><label for="editTop">Color de arriba</label><input class="color-input" type="color" id="editTop"></div><div><label for="editBottom">Color de abajo</label><input class="color-input" type="color" id="editBottom"></div></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="editDialog">Cancelar</button><button class="btn primary" type="submit">Guardar detalles</button></div>
+    </form>
+  </dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const storeKey = 'awaKidsPrototype_v1';
+  let db = {};
+  try { db = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { db = {}; }
+  let worker = sessionStorage.getItem('awaKidsWorker') || '';
+  let day = today(), bulk = false, selected = new Set(), movingIds = [], editingId = null, draggedId = null, undoTimer = null;
+
+  function save(){ localStorage.setItem(storeKey, JSON.stringify(db)); }
+  function jornada(){ if(!db[day]) db[day]={children:[],events:[],active:false}; if(typeof db[day].active!=="boolean") db[day].active=false; return db[day]; }
+  function stamp(){ const d=new Date(); return d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+  function nowIso(){ return new Date().toISOString(); }
+  function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function setWorker(name){ worker=name.trim(); sessionStorage.setItem('awaKidsWorker',worker); $('activeWorker').textContent=worker; $('login').classList.add('hidden'); }
+  function showLogin(){ $('login').classList.remove('hidden'); $('worker').value=worker; $('worker').focus(); }
+  function record(child,kind,from,to){
+    jornada().events.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),childId:child.id,childName:child.name,kind,from:from||'',to:to||'',actor:worker,time:nowIso(),clock:stamp(),mode:jornada().active?'oficial':'prueba'});
+  }
+  function addUndoAction(label, changes){
+    const data=jornada();
+    if(!Array.isArray(data.undoStack)) data.undoStack=[];
+    data.undoStack.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),label,actor:worker,time:nowIso(),changes});
+    save(); showUndo((jornada().active?'OFICIAL · ':'PRUEBA · ')+label);
+  }
+  function showUndo(label){
+    $('undoMessage').textContent=label;
+    $('undoToast').classList.remove('hidden');
+    clearTimeout(undoTimer);
+    undoTimer=setTimeout(()=>$('undoToast').classList.add('hidden'),12000);
+  }
+  function undoLastAction(){
+    if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return;}
+    const data=jornada(), stack=data.undoStack||[], action=stack[stack.length-1];
+    if(!action){alert('No hay ninguna acción reciente que se pueda deshacer.');return;}
+    const valid=action.changes.every(ch=>{
+      const child=data.children.find(c=>c.id===ch.childId);
+      return child && child.zone===ch.afterZone;
+    });
+    if(!valid){alert('No se puede deshacer esta acción porque uno o varios niños han cambiado de zona después.');return;}
+    action.changes.forEach(ch=>{
+      const child=data.children.find(c=>c.id===ch.childId);
+      const from=child.zone;
+      if(ch.beforeZone==='Anulado'){
+        data.children=data.children.filter(c=>c.id!==ch.childId);
+        data.events.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),childId:child.id,childName:child.name,kind:'Corrección',from,to:'Entrada anulada',actor:worker,time:nowIso(),clock:stamp(),note:'Anulación de entrada al deshacer: '+action.label,reverses:action.id,mode:data.active?'oficial':'prueba'});
+      }else{
+        child.zone=ch.beforeZone;
+        data.events.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),childId:child.id,childName:child.name,kind:'Corrección',from,to:ch.beforeZone,actor:worker,time:nowIso(),clock:stamp(),note:'Deshacer: '+action.label,reverses:action.id,mode:data.active?'oficial':'prueba'});
+      }
+    });
+    stack.pop(); save(); selected.clear(); bulk=false; render();
+    $('undoToast').classList.add('hidden'); clearTimeout(undoTimer);
+  }
+  function formatDay(value){
+    if(!value)return '';
+    const [y,m,d]=value.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  }
+  function beginDay(){
+    if(day!==today()){alert('Solo puedes iniciar la jornada de hoy.');return;}
+    const data=jornada();
+    if(data.active){alert('La jornada ya está iniciada.');return;}
+    data.children=[]; data.events=[]; data.undoStack=[]; data.active=true;
+    save(); selected.clear(); bulk=false;
+    $('startDayDialog').close(); render();
+    alert('Jornada iniciada. A partir de ahora, las entradas y movimientos serán oficiales.');
+  }
+  function renderArchive(){
+    const dates=Object.keys(db)
+      .filter(value=>value<today() && db[value] && ((db[value].events||[]).length || (db[value].children||[]).length))
+      .sort((a,b)=>b.localeCompare(a));
+    $('archiveCount').textContent=`${dates.length} ${dates.length===1?'jornada':'jornadas'}`;
+    $('archiveList').innerHTML=dates.length?dates.map(value=>{
+      const data=db[value], events=data.events||[], names=new Set((data.children||[]).map(c=>c.name));
+      const official=!!data.active;
+      const label=official?'Jornada oficial':'Modo prueba';
+      const count=events.length;
+      return `<div class="archive-day">
+        <div><strong>${esc(formatDay(value))}</strong>
+          <div class="small muted">${label} · ${count} ${count===1?'movimiento':'movimientos'}${names.size?` · ${names.size} ${names.size===1?'niño/a':'niños/as'}`:''}</div>
+        </div>
+        <button type="button" class="btn secondary" data-view-day="${value}">Consultar</button>
+      </div>`;
+    }).join(''):'<div class="archive-empty">Todavía no hay jornadas anteriores guardadas en este dispositivo.</div>';
+    $('archiveList').querySelectorAll('[data-view-day]').forEach(button=>{
+      button.addEventListener('click',()=>{
+        day=button.dataset.viewDay;
+        selected.clear();bulk=false;
+        render();
+        $('dayNotice').scrollIntoView({behavior:'smooth',block:'center'});
+      });
+    });
+  }
+
+  function render(){
+    const data=db[day] || {children:[],events:[],active:false,undoStack:[]};
+    const official=!!data.active;
+    const isToday=day===today();
+    const editable=isToday;
+    $('modeBanner').classList.toggle('official',official && isToday);
+    $('modeTitle').textContent=!isToday?'CONSULTA DE JORNADA ANTERIOR':official?'JORNADA OFICIAL ACTIVADA':'MODO PRUEBA';
+    $('modeText').textContent=!isToday?`Estás consultando el ${formatDay(day)}. Esta jornada es de solo lectura; no puedes añadir ni modificar registros.`:official?`Registro oficial activo para ${formatDay(day)}. Los movimientos quedan registrados en esta jornada.`:'Actualmente no se están registrando niños oficialmente. Puedes practicar; al iniciar la jornada se borrarán los datos de prueba.';
+    $('startDayBtn').classList.toggle('hidden',official||!isToday);
+    $('entryModeWarning').innerHTML=official?'<strong>JORNADA OFICIAL:</strong> esta entrada quedará registrada oficialmente.':'<strong>MODO PRUEBA:</strong> esta entrada no es un registro oficial y se eliminará al iniciar la jornada.';
+    $('moveModeWarning').innerHTML=official?'<strong>JORNADA OFICIAL:</strong> este movimiento quedará registrado oficialmente.':'<strong>MODO PRUEBA:</strong> este movimiento no es un registro oficial y se eliminará al iniciar la jornada.';
+    ['Parque','Aula','Fuera'].forEach(zone=>{
+      const list=data.children.filter(c=>c.zone===zone);
+      $('count-'+zone).textContent=list.length;
+      const body=$('zone-'+zone);
+      body.innerHTML=list.length?'':'<div class="empty">No hay niños en esta zona</div>';
+      list.forEach(child=>{
+        const el=document.createElement('article'); el.className='child'+(selected.has(child.id)?' selected':'');el.draggable=editable&&!bulk;el.dataset.id=child.id;
+        const clothes=(child.top||child.bottom)?`<div class="clothes">${child.top?`<span class="swatch" title="Arriba" style="background:${esc(child.top)}"></span>`:''}${child.bottom?`<span class="swatch" title="Abajo" style="background:${esc(child.bottom)}"></span>`:''}</div>`:'';
+        el.innerHTML=`<div class="child-top"><div><div class="child-name">${esc(child.name)}${official ? "" : '<span class="test-stamp">PRUEBA</span>'}</div>${child.description?`<div class="child-meta">${esc(child.description)}</div>`:''}</div>${bulk?`<input class="check" type="checkbox" aria-label="Seleccionar ${esc(child.name)}" ${selected.has(child.id)?'checked':''}>`:''}</div>${clothes}<div class="child-buttons">${!editable||bulk?'':`<button class="mini" data-action="move">↔ Mover</button><button class="mini" data-action="edit">✎ Detalles</button>`}</div>`;
+        if(bulk && editable){el.addEventListener('click',()=>toggleSelect(child.id));}
+        else if(editable) {
+          el.querySelector('[data-action="move"]').addEventListener('click',e=>{e.stopPropagation();openMove([child.id]);});
+          el.querySelector('[data-action="edit"]').addEventListener('click',e=>{e.stopPropagation();openEdit(child);});
+          el.addEventListener('dragstart',e=>{draggedId=child.id;e.dataTransfer.setData('text/plain',child.id);});
+        }
+        body.appendChild(el);
+      });
+    });
+    const sorted=[...data.events].sort((a,b)=>b.time.localeCompare(a.time));
+    $('historyCount').textContent=`${sorted.length} ${sorted.length===1?'movimiento':'movimientos'}`;
+    $('historyBody').innerHTML=sorted.length?sorted.map(ev=>{
+      const kindClass=ev.kind==='Entrada'?'entry':ev.kind==='Salida'?'exit':'move';
+      const zone=ev.kind==='Entrada'?`→ ${esc(ev.to)}`:ev.kind==='Salida'?`${esc(ev.from)} → Fuera`:ev.kind==='Corrección'?(ev.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${esc(ev.to)}`):`${esc(ev.from)} → ${esc(ev.to)}`;
+      const time=new Date(ev.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      return `<tr><td>${time}</td><td><strong>${esc(ev.childName)}</strong></td><td><span class="tag ${kindClass}">${esc(ev.kind)}</span>${ev.mode==='prueba'?'<span class="test-stamp">PRUEBA · NO OFICIAL</span>':''}${ev.note?`<div class="small muted">${esc(ev.note)}</div>`:''}</td><td>${zone}</td><td>${esc(ev.actor)}</td></tr>`;
+    }).join(''):'<tr><td colspan="5" class="muted">Todavía no hay movimientos.</td></tr>';
+    $('dayNotice').textContent=(day===today()?`Jornada de hoy · ${formatDay(day)}`:`Consultando jornada del ${formatDay(day)}`)+(official?' · REGISTRO OFICIAL ACTIVO':' · MODO PRUEBA: NO SE REGISTRAN NIÑOS OFICIALMENTE');
+    $('dayPicker').value=day;
+    $('bulkbar').classList.toggle('show',bulk);
+    $('bulkMode').textContent=bulk?'✓ Selección activada':'☑ Movimiento múltiple';
+    $('selectedCount').textContent=selected.size;
+    $('newEntry').disabled=!editable; $('bulkMode').disabled=!editable;
+    $('archivePanel').classList.toggle('hidden',false);
+    renderArchive();
+  }
+  function toggleSelect(id){selected.has(id)?selected.delete(id):selected.add(id);render();}
+  function openMove(ids){
+    if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return;}
+    movingIds=ids;const children=jornada().children.filter(c=>ids.includes(c.id));
+    const single=children.length===1;
+    $('moveTitle').textContent=single?`Mover a ${children[0].name}`:`Mover ${children.length} niños/as`;
+    $('moveDescription').textContent=single?'Confirma la nueva zona del niño o niña.':'Todos los niños seleccionados pasarán a la zona elegida.';
+    $('moveDestination').value=single?children[0].zone==='Parque'?'Aula':'Parque':'Parque';
+    $('moveDialog').showModal();
+  }
+  function applyMove(ids,destination){
+    if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return 0;}
+    const data=jornada();let changed=0;const changes=[];
+    ids.forEach(id=>{const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)return;const from=c.zone;c.zone=destination;record(c,destination==='Fuera'?'Salida':from==='Fuera'?'Reingreso':'Movimiento',from,destination);changes.push({childId:c.id,beforeZone:from,afterZone:destination});changed++;});
+    if(changes.length)addUndoAction(changes.length===1?'Movimiento registrado':'Movimiento múltiple registrado',changes);
+    selected.clear();bulk=false;save();render();return changed;
+  }
+  function openEdit(child){
+    if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return;}
+    editingId=child.id;$('editName').value=child.name;$('editDescription').value=child.description||'';
+    $('editTop').value=child.top||'#ffffff';$('editBottom').value=child.bottom||'#ffffff';$('editDialog').showModal();
+  }
+  function exportRecords(){
+    const data=jornada();const rows=[...data.events].sort((a,b)=>a.time.localeCompare(b.time));
+    if(!rows.length){alert('Esta jornada todavía no tiene movimientos.');return;}
+    const win=window.open('','_blank');if(!win){alert('Permite las ventanas emergentes para generar el documento.');return;}
+    const body=rows.map(e=>{const time=new Date(e.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const zone=e.kind==='Entrada'?`Entrada en ${e.to}`:e.kind==='Salida'?`Salida desde ${e.from}`:e.kind==='Corrección'?`Restituido en ${e.to}`:`${e.from} → ${e.to}`;return `<tr><td>${time}</td><td>${esc(e.childName)}</td><td>${esc(e.kind)}${e.mode==='prueba'?' · MODO PRUEBA / NO OFICIAL':''}${e.note?' · '+esc(e.note):''}</td><td>${esc(zone)}</td><td>${esc(e.actor)}</td></tr>`;}).join('');
+    win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>AWA KIDS · ${day}</title><style>body{font-family:Arial,sans-serif;color:#292431;padding:28px}h1{color:#087f7a;margin-bottom:4px}p{color:#666;margin-top:0}table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #ddd}th{background:#e6f5f2;color:#087f7a}@media print{body{padding:0}}</style></head><body><h1>AWA KIDS</h1><p>Registro de movimientos · Jornada ${day}</p><p><strong>${jornada().active?"JORNADA OFICIAL":"MODO PRUEBA · NO OFICIAL"}</strong></p><p>Total: ${rows.length} movimientos</p><table><thead><tr><th>Hora</th><th>Niño/a</th><th>Movimiento</th><th>Zona</th><th>Registrado por</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
+    win.document.close();
+  }
+
+  $('startDayBtn').addEventListener('click',()=>{
+    $('startDayQuestion').textContent=`¿Está seguro de que desea iniciar la jornada de hoy, ${formatDay(day)}?`;
+    $('startDayDialog').showModal();
+  });
+  $('confirmStartDay').addEventListener('click',beginDay);
+  $('startBtn').addEventListener('click',()=>{if(!$('worker').value.trim()){alert('Escribe tu nombre para continuar.');return;}setWorker($('worker').value);render();});
+  $('worker').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click();});
+  $('changeWorker').addEventListener('click',showLogin);
+  $('dayPicker').addEventListener('change',e=>{day=e.target.value||today();selected.clear();bulk=false;render();});
+  $('dayPicker').max=today();
+  $('newEntry').addEventListener('click',()=>{if(day!==today()){alert('Solo puedes registrar entradas en la jornada de hoy.');return;}$('entryForm').reset();$('entryDialog').showModal();});
+  $('entryForm').addEventListener('submit',e=>{
+    e.preventDefault();if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');$('entryDialog').close();return;}const names=$('names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;
+    const data=jornada(),zone=$('entryZone').value,description=$('description').value.trim(),top=$('topColor').value,bottom=$('bottomColor').value;
+    const changes=[];
+    names.forEach(name=>{const child={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,description,top:top==='#d95c72'?'':top,bottom:bottom==='#263f68'?'':bottom,zone};data.children.push(child);record(child,'Entrada','',zone);changes.push({childId:child.id,beforeZone:'Anulado',afterZone:zone});});
+    addUndoAction(names.length===1?'Entrada registrada':'Entradas múltiples registradas',changes);
+    save();$('entryDialog').close();render();
+  });
+  $('bulkMode').addEventListener('click',()=>{bulk=!bulk;selected.clear();render();});
+  $('cancelBulk').addEventListener('click',()=>{bulk=false;selected.clear();render();});
+  document.querySelectorAll('[data-bulk]').forEach(btn=>btn.addEventListener('click',()=>{if(!selected.size){alert('Selecciona al menos un niño o niña.');return;}const n=applyMove([...selected],btn.dataset.bulk);if(!n)alert('Los niños seleccionados ya están en esa zona.');}));
+  $('moveForm').addEventListener('submit',e=>{e.preventDefault();if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');$('moveDialog').close();return;}applyMove(movingIds,$('moveDestination').value);$('moveDialog').close();});
+  $('editForm').addEventListener('submit',e=>{e.preventDefault();if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');$('editDialog').close();return;}const c=jornada().children.find(x=>x.id===editingId);if(c){c.name=$('editName').value.trim();c.description=$('editDescription').value.trim();c.top=$('editTop').value==='#ffffff'?'':$('editTop').value;c.bottom=$('editBottom').value==='#ffffff'?'':$('editBottom').value;save();render();}$('editDialog').close();});
+  document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.close).close()));
+  document.querySelectorAll('.zone-body').forEach(body=>{
+    body.addEventListener('dragover',e=>{if(day!==today())return;e.preventDefault();body.classList.add('drag-over');});
+    body.addEventListener('dragleave',()=>body.classList.remove('drag-over'));
+    body.addEventListener('drop',e=>{if(day!==today())return;e.preventDefault();body.classList.remove('drag-over');const id=e.dataTransfer.getData('text/plain')||draggedId;const zone=body.closest('.zone').dataset.zone;if(id)applyMove([id],zone);});
+  });
+  $('exportBtn').addEventListener('click',exportRecords);
+  $('undoBtn').addEventListener('click',undoLastAction);
+  if(worker){$('activeWorker').textContent=worker;$('login').classList.add('hidden');}
+  $('dayPicker').value=day;render();
+})();
+</script>
+</body>
+</html>
