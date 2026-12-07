@@ -443,8 +443,111 @@
     const data=jornada(),rows=[...data.events].sort((a,b)=>a.time.localeCompare(b.time));
     if(!rows.length){alert('Esta jornada todavía no tiene movimientos.');return;}
     const win=window.open('','_blank');if(!win){alert('Permite las ventanas emergentes para generar el documento.');return;}
-    const body=rows.map(e=>{const time=new Date(e.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const zone=e.kind==='Entrada'?`Entrada en ${e.to}`:e.kind==='Salida'?`Salida desde ${e.from}`:e.kind==='Corrección'?`Restituido en ${e.to}`:`${e.from} → ${e.to}`;return `<tr><td>${time}</td><td>${esc(e.childName)}</td><td>${esc(e.kind)}${e.mode==='prueba'?' · MODO PRUEBA / NO OFICIAL':''}${e.note?' · '+esc(e.note):''}</td><td>${esc(zone)}</td><td>${esc(e.actor)}</td></tr>`;}).join('');
-    win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>AWA KIDS · ${day}</title><style>body{font-family:Arial,sans-serif;color:#292431;padding:28px}h1{color:#087f7a;margin-bottom:4px}p{color:#666;margin-top:0}table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #ddd}th{background:#e6f5f2;color:#087f7a}@media print{body{padding:0}}</style></head><body><h1>AWA KIDS</h1><p>Registro de movimientos · Jornada ${day}</p><p><strong>${data.active?'JORNADA OFICIAL':'MODO PRUEBA · NO OFICIAL'}</strong></p><p>Total: ${rows.length} movimientos</p><table><thead><tr><th>Hora</th><th>Niño/a</th><th>Movimiento</th><th>Zona</th><th>Registrado por</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
+
+    const logo='https://i.postimg.cc/C1N4CMCB/images-%2843%29.jpg';
+    const dateLabel=formatDay(day);
+    const movementRows=rows.map(e=>{
+      const time=new Date(e.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      const zone=e.kind==='Entrada'?`Entrada en ${e.to}`:e.kind==='Salida'?`Salida desde ${e.from}`:e.kind==='Corrección'?(e.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${e.to}`):`${e.from} → ${e.to}`;
+      return `<tr><td>${time}</td><td><strong>${esc(e.childName)}</strong></td><td>${esc(e.kind)}${e.mode==='prueba'?' · MODO PRUEBA / NO OFICIAL':''}${e.note?' · '+esc(e.note):''}</td><td>${esc(zone)}</td><td>${esc(e.actor||'—')}</td></tr>`;
+    }).join('');
+
+    // Reconstruye la presencia a partir del historial, sin usar el estado actual
+    // de las tarjetas, para que cada corte horario refleje ese momento concreto.
+    const chronological=[...rows].sort((a,b)=>new Date(a.time)-new Date(b.time));
+    const firstEntry=chronological.find(e=>e.kind==='Entrada')||chronological[0];
+    const firstTime=new Date(firstEntry.time).getTime();
+    const lastTime=new Date(chronological[chronological.length-1].time).getTime();
+    const halfHour=30*60*1000;
+    const checkpoints=[];
+    for(let t=firstTime;t<=lastTime;t+=halfHour) checkpoints.push(t);
+    if(!checkpoints.length) checkpoints.push(firstTime);
+
+    const hourlyRows=checkpoints.map((cut,index)=>{
+      const present=new Map();
+      chronological.filter(e=>new Date(e.time).getTime()<=cut).forEach(e=>{
+        const id=e.childId||e.childName;
+        if(e.kind==='Entrada'||e.kind==='Movimiento'||e.kind==='Reingreso'){
+          if(e.to==='Fuera') present.delete(id);
+          else present.set(id,e.childName||'—');
+        }else if(e.kind==='Salida'){
+          present.delete(id);
+        }else if(e.kind==='Corrección'){
+          if(e.to==='Entrada anulada') present.delete(id);
+          else if(e.to&&e.to!=='Fuera') present.set(id,e.childName||'—');
+          else present.delete(id);
+        }
+      });
+      const names=[...present.values()].sort((a,b)=>a.localeCompare(b,'es'));
+      const nextCut=cut+halfHour;
+      const actors=[...new Set(chronological
+        .filter(e=>{const t=new Date(e.time).getTime();return t>=cut&&t<nextCut&&e.actor;})
+        .map(e=>e.actor))];
+      const timeLabel=new Date(cut).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+      return `<tr><td><strong>${timeLabel}</strong></td><td class="number">${names.length}</td><td>${names.length?names.map(esc).join(', '):'<span class="muted">Ningún niño/a</span>'}</td><td>${actors.length?actors.map(esc).join(', '):'<span class="muted">Sin registros en este tramo</span>'}</td></tr>`;
+    }).join('');
+
+    const status=data.active?'JORNADA OFICIAL':'MODO PRUEBA · NO OFICIAL';
+    win.document.write(`<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWA KIDS - ${esc(dateLabel)}</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;color:#253b3a;margin:0;padding:18mm 16mm;font-size:11px}
+  .section-header{text-align:center;margin:0 0 24px;break-inside:avoid;page-break-inside:avoid}
+  .report-logo{display:block;width:155px;height:155px;object-fit:contain;margin:0 auto 15px}
+  h1{font-size:21px;letter-spacing:.04em;color:#087f7a;margin:0 0 7px}
+  .subtitle{font-size:13px;font-weight:600;color:#3e5553;margin:0 0 10px}
+  .meta{font-size:10px;color:#667775;margin:4px 0}
+  h2{font-size:14px;color:#087f7a;margin:22px 0 9px}
+  table{width:100%;border-collapse:collapse;margin-top:16px;table-layout:auto}
+  thead{display:table-header-group}
+  th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #dce8e6;vertical-align:top;overflow-wrap:anywhere}
+  th{background:#e6f5f2;color:#087f7a;font-size:10px;text-transform:uppercase;letter-spacing:.03em}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  .number{text-align:center;font-size:13px;font-weight:700;width:75px}
+  .muted{color:#8a9997}
+  .section-break{break-before:page;page-break-before:always}
+  .explanation{font-size:9px;color:#687976;line-height:1.45;margin-top:12px}
+  @page{margin:16mm}
+  @media screen{body{max-width:950px;margin:24px auto;padding:24px;box-shadow:0 2px 18px #00000012}}
+  @media print{body{padding:0}.section-break{break-before:page;page-break-before:always}}
+</style>
+</head>
+<body>
+  <section>
+    <div class="section-header">
+      <img class="report-logo" src="${logo}" alt="AWA KIDS">
+      <h1>AWA KIDS - ${esc(dateLabel)}</h1>
+      <p class="subtitle">Registro de entradas, movimientos y salidas de niños/as</p>
+      <p class="meta"><strong>${status}</strong></p>
+      <p class="meta">Total: ${rows.length} movimientos</p>
+    </div>
+    <table>
+      <thead><tr><th>Hora</th><th>Niño/a</th><th>Movimiento</th><th>Zona</th><th>Registrado por</th></tr></thead>
+      <tbody>${movementRows}</tbody>
+    </table>
+  </section>
+
+  <section class="section-break">
+    <div class="section-header">
+      <img class="report-logo" src="${logo}" alt="AWA KIDS">
+      <h1>AWA KIDS - ${esc(dateLabel)}</h1>
+      <p class="subtitle">Número de niños por horas</p>
+      <p class="meta"><strong>${status}</strong></p>
+    </div>
+    <table>
+      <thead><tr><th>Hora del corte</th><th>N.º niños/as</th><th>Detalles · Niños/as presentes</th><th>Animador/es con actividad en el tramo</th></tr></thead>
+      <tbody>${hourlyRows}</tbody>
+    </table>
+    <p class="explanation">El recuento incluye a los niños/as que se encontraban en Parque o Aula en cada corte; quienes estaban en Fuera no se contabilizan. Los animadores indicados son quienes registraron movimientos durante ese tramo de 30 minutos. La aplicación no conserva un historial de los periodos en que cada persona mantuvo la sesión abierta.</p>
+  </section>
+  <script>window.onload=()=>window.print();<\/script>
+</body>
+</html>`);
     win.document.close();
   }
 
