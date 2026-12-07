@@ -122,6 +122,7 @@
         <button class="btn primary" id="newEntry">＋ Nueva entrada</button>
         <button class="btn secondary" id="bulkMode">☑ Movimiento múltiple</button>
         <button class="btn secondary" id="exportBtn">⇩ Extraer registros</button>
+        <button class="btn danger" id="resetTestBtn" type="button">↻ Resetear Modo Prueba</button>
       </div>
     </div>
 
@@ -241,6 +242,39 @@
   let remoteDayId = null, remoteMode = false, remoteDays = [], realtimeChannel = null, busy = false;
 
   function save(){ localStorage.setItem(storeKey, JSON.stringify(db)); }
+  function getPrototypeData(){
+    try { return JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; }
+    catch { return {}; }
+  }
+  async function resetPrototype(){
+    const prototypeData=getPrototypeData();
+    const dates=Object.values(prototypeData);
+    const childCount=dates.reduce((sum,item)=>sum+(item?.children?.length||0),0);
+    const eventCount=dates.reduce((sum,item)=>sum+(item?.events?.length||0),0);
+    if(!childCount && !eventCount){
+      alert('No hay datos del Modo Prueba que borrar en este dispositivo.');
+      return;
+    }
+    const message=`Vas a borrar definitivamente TODOS los datos del Modo Prueba guardados en este dispositivo.\n\nNiños/as: ${childCount}\nMovimientos: ${eventCount}\nJornadas de prueba: ${dates.filter(item=>(item?.children?.length||0)||(item?.events?.length||0)).length}\n\nLos registros oficiales de Supabase NO se modificarán.\n\n¿Quieres continuar?`;
+    if(!confirm(message)) return;
+    localStorage.removeItem(storeKey);
+    db={}; selected.clear(); bulk=false;
+    $('undoToast').classList.add('hidden');
+    clearTimeout(undoTimer);
+    day=today(); $('dayPicker').value=day;
+    try{
+      await fetchRemoteDays();
+      await loadDay(today());
+      renderArchive();
+      alert('Modo Prueba restablecido. Se han eliminado los datos de simulación de este dispositivo. Los registros oficiales siguen intactos.');
+    }catch(error){
+      remoteDays=[]; remoteDayId=null; remoteMode=false;
+      if(!db[day]) db[day]={children:[],events:[],active:false,undoStack:[]};
+      render(); renderArchive();
+      alert('Los datos del Modo Prueba se han borrado de este dispositivo. No se ha podido actualizar la vista de los registros oficiales por un problema de conexión. Cuando recuperes la conexión, vuelve a cargar la aplicación.');
+      console.error('No se pudo recargar la jornada oficial tras resetear las pruebas:',error);
+    }
+  }
   function jornada(){ if(!db[day]) db[day]={children:[],events:[],active:false}; if(typeof db[day].active!=="boolean") db[day].active=false; return db[day]; }
   function stamp(){ return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
   function nowIso(){ return new Date().toISOString(); }
@@ -595,6 +629,7 @@
     body.addEventListener('drop',async e=>{if(day!==today())return;e.preventDefault();body.classList.remove('drag-over');const id=e.dataTransfer.getData('text/plain')||draggedId;const zone=body.closest('.zone').dataset.zone;if(id)await applyMove([id],zone);});
   });
   $('exportBtn').addEventListener('click',exportRecords);
+  $('resetTestBtn').addEventListener('click',resetPrototype);
   $('undoBtn').addEventListener('click',undoLastAction);
 
   (async()=>{
