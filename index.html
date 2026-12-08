@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>AWA KIDS · Control del miniclub</title>
+  <title>AWA KIDS · Control de entradas y salidas</title>
   <style>
     :root{
       --teal:#079f98;--teal-dark:#087f7a;--teal-deep:#006e69;--ink:#253b3a;--muted:#718381;
@@ -27,7 +27,7 @@
     .brand{display:flex;align-items:center;gap:14px}.logo-placeholder{width:62px;height:62px;border:1px solid #ffffff66;border-radius:15px;overflow:hidden;background:#ffffff18;display:grid;place-items:center;flex:none}.logo-placeholder img{width:100%;height:100%;object-fit:cover}
     h1{font-size:25px;letter-spacing:.16em;margin:0;font-weight:600}.subtitle{font-size:10px;opacity:.9;margin-top:5px;letter-spacing:.16em}
     .header-right{text-align:right;font-size:13px}.header-right strong{display:block;font-size:15px}
-    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 2px 14px;flex-wrap:wrap}
+    .search-row{margin:0 2px 14px}.search-row input{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:#fff;font-size:14px}.shift-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}.shift-bar strong{font-size:13px}.child-phone{display:inline-block;margin-top:6px;color:var(--teal-deep);font-size:12px;font-weight:800;text-decoration:none}.group-label{display:inline-block;margin-top:6px;padding:3px 7px;border-radius:8px;background:#edf7f5;color:#087f7a;font-size:10px;font-weight:800}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 2px 14px;flex-wrap:wrap}
     .day{display:flex;align-items:center;gap:10px}.day input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:white;color:var(--ink)}
     .actions{display:flex;gap:9px;flex-wrap:wrap}
     .btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
@@ -39,12 +39,12 @@
     .screen-warning{border-radius:10px;background:#fff2d8;color:#75430b;border:1px solid #f0d39b;padding:10px 12px;font-size:12px;line-height:1.45;margin:10px 0}
     .login-warning{margin:0 0 17px;padding:12px;border-radius:12px;background:#fff2d8;border:1px solid #f0d39b;color:#75430b;font-size:12px;line-height:1.5;text-align:left}
     .test-stamp{display:inline-block;background:#fff0d2;color:#8a510c;border:1px solid #efd29b;border-radius:6px;padding:2px 6px;font-size:9px;font-weight:900;letter-spacing:.06em;margin-left:6px}
-    .zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+    .zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
     .zone{background:#fff;border:1px solid var(--line);border-radius:var(--radius);min-height:290px;box-shadow:0 3px 14px rgba(48,27,59,.035);overflow:hidden}
     .zone-head{padding:15px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
     .zone-title{display:flex;align-items:center;gap:9px;font-weight:800}.zone-title .emoji{font-size:21px}
     .count{font-size:12px;font-weight:800;border-radius:30px;padding:4px 9px;background:#f1eef3;color:#625b68}
-    .zone[data-zone="Parque"] .zone-head{background:#f4f8f1}.zone[data-zone="Aula"] .zone-head{background:#f7f3fa}.zone[data-zone="Fuera"] .zone-head{background:#f2f6f9}
+    .zone[data-zone="Parque"] .zone-head{background:#f4f8f1}.zone[data-zone="Aula"] .zone-head{background:#f7f3fa}.zone[data-zone^="Fuera"] .zone-head{background:#f2f6f9}
     .zone-body{padding:12px;display:grid;gap:10px;min-height:225px}
     .zone-body.drag-over{background:#e8f8f6;outline:2px dashed #36aaa3;outline-offset:-5px}
     .empty{color:#aaa2ad;font-size:13px;text-align:center;padding:35px 10px}
@@ -81,8 +81,12 @@
     .undo-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;background:#183f3d;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 35px #003d3a44;display:flex;align-items:center;gap:14px;width:min(520px,calc(100% - 24px));justify-content:space-between;font-size:13px}
     .undo-toast button{border:1px solid #ffffff66;background:#fff;color:#087f7a;border-radius:9px;padding:8px 12px;font-weight:800;white-space:nowrap}
     .hidden{display:none!important}
-    @media(max-width:760px){.archive-day{align-items:flex-start}.archive-day button{padding:9px 10px}.app{padding:12px 12px 30px}header{padding:17px;border-radius:19px}.header-right{display:none}.zones{grid-template-columns:1fr;gap:11px}.zone{min-height:160px}.zone-body{min-height:90px;grid-template-columns:repeat(2,minmax(0,1fr))}.empty{grid-column:1/-1;padding:20px}.toolbar{align-items:flex-start}.actions{width:100%}.actions .btn{flex:1}.history-table{min-width:650px}.history-wrap{overflow-x:auto}.child-buttons .mini{font-size:10px}.row2{grid-template-columns:1fr 1fr}}
-    @media(max-width:390px){.zone-body{grid-template-columns:1fr}.day{width:100%;justify-content:space-between}.day input{max-width:165px}.btn{padding:10px 11px}}
+
+    .admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.admin-panel{border:1px solid #b9ded9;background:#fff;border-radius:18px;padding:17px;margin:14px 0}.admin-panel h2{margin:0 0 12px;font-size:19px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{background:#f3faf9;border:1px solid #e0efed;border-radius:14px;padding:14px}.stat-number{font-size:29px;font-weight:800;color:#087f7a;line-height:1.15}.stat-label{font-size:12px;font-weight:800;margin-top:5px}.stat-detail{font-size:11px;color:#718381;margin-top:4px}.admin-section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.setting-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #edf3f2}.setting-row:last-child{border-bottom:0}.setting-row label{margin:0;flex:1}.setting-row small{display:block;color:var(--muted);font-size:11px;font-weight:500;line-height:1.45;margin-top:4px}.setting-check{width:20px;height:20px;accent-color:var(--teal);flex:none}.admin-chart{display:flex;align-items:flex-end;gap:5px;height:130px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.admin-chart-bar{flex:1;min-width:5px;background:#079f98;border-radius:5px 5px 0 0;position:relative}.admin-chart-bar span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap}.admin-chart-wrap{padding-bottom:25px;overflow-x:auto}.zone[data-zone="Fuera temporalmente"] .zone-head{background:#fff7e8}.zone[data-zone="Fuera definitivamente"] .zone-head{background:#f4f4f5}
+    @media(max-width:760px){.admin-grid{grid-template-columns:1fr 1fr}.admin-panel{padding:13px}}
+
+    @media(max-width:760px){.archive-day{align-items:flex-start}.archive-day button{padding:9px 10px}.app{padding:12px 12px 30px}header{padding:17px;border-radius:19px}.header-right{display:none}.zones{grid-template-columns:1fr 1fr;gap:11px}.zone{min-height:160px}.zone-body{min-height:90px;grid-template-columns:repeat(2,minmax(0,1fr))}.empty{grid-column:1/-1;padding:20px}.toolbar{align-items:flex-start}.actions{width:100%}.actions .btn{flex:1}.history-table{min-width:650px}.history-wrap{overflow-x:auto}.child-buttons .mini{font-size:10px}.row2{grid-template-columns:1fr 1fr}}
+    @media(max-width:390px){.zones{grid-template-columns:1fr}.zone-body{grid-template-columns:1fr}.day{width:100%;justify-content:space-between}.day input{max-width:165px}.btn{padding:10px 11px}}
     @media print{body{background:white}.app{max-width:none;padding:0}header,.toolbar,.notice,.bulkbar,.child-buttons,.footer-note,.no-print{display:none!important}.zones{gap:8px}.zone{box-shadow:none;break-inside:avoid}.panel{box-shadow:none;break-inside:avoid}.history-wrap{overflow:visible}.history-table{min-width:0;font-size:10px}header{display:block}}
   </style>
 </head>
@@ -91,10 +95,12 @@
     <div class="login-card">
       <img class="login-logo" src="https://i.postimg.cc/C1N4CMCB/images-(43).jpg" alt="AWA KIDS">
       <h2>AWA KIDS</h2>
-      <p>Control de entradas y salidas del miniclub</p>
+      <p>Control de entradas y salidas de AWA KIDS</p>
       <div class="login-warning">Acceso compartido del equipo. Introduce la contraseña común y tu nombre para continuar. Los registros oficiales se guardan en la nube.</div>
        <label for="accessPassword">Código compartido</label>
        <input id="accessPassword" type="password" placeholder="Contraseña compartida" autocomplete="current-password">
+      <label for="adminAccessKey">Clave de responsable (solo responsables)</label>
+       <input id="adminAccessKey" type="password" placeholder="Déjala en blanco si eres animador" autocomplete="off">
       <label for="worker">¿Quién eres?</label>
       <input id="worker" type="text" placeholder="Escribe tu nombre" autocomplete="name" maxlength="60">
       <button class="btn primary" style="width:100%;margin-top:14px" id="startBtn">Entrar en AWA KIDS</button>
@@ -127,29 +133,27 @@
     </div>
 
     <div class="notice" id="dayNotice">Jornada de hoy. Los cambios se guardan automáticamente en este dispositivo.</div>
+    <div class="shift-bar" id="shiftBar"><div><strong id="shiftStatus">Turno sin iniciar</strong><div class="small muted" id="shiftDetail">Registra tu hora de entrada para comenzar.</div></div><button class="btn secondary" id="shiftAction" type="button">Iniciar turno</button></div>
+    <div class="admin-nav hidden" id="adminNav"><button class="btn secondary" id="adminDashboardBtn" type="button">📊 Panel actual</button><button class="btn secondary" id="adminSettingsBtn" type="button">⚙️ Configuración</button><button class="btn secondary" id="adminHistoryBtn" type="button">📈 Estadísticas históricas</button></div>
+    <section class="admin-panel hidden" id="adminDashboard"><div class="history-head"><div><h2>📊 Panel actual</h2><div class="small muted">Datos de la jornada, actualizados al sincronizar movimientos y fichajes.</div></div><span class="tag entry">En directo</span></div><div class="admin-grid" id="adminStatsGrid"></div><div class="admin-section" id="adminChartSection"><h3>Ocupación durante el día</h3><div class="admin-chart-wrap"><div class="admin-chart" id="adminOccupancyChart"></div></div><div class="small muted" id="adminPeakText"></div></div><div class="admin-section"><h3>Duración de los turnos</h3><div id="adminWorkerDurations" class="archive-list"></div></div></section>
+    <section class="admin-panel hidden" id="adminSettings"><h2>⚙️ Configuración general de AWA KIDS</h2><p class="small muted">Estos ajustes son comunes para todos los dispositivos y afectan a los informes que genere cualquier animador.</p><div class="admin-section"><h3>Informes</h3><label for="settingInterval">Frecuencia de los recuentos (minutos)</label><input id="settingInterval" type="number" min="1" max="180" value="10"><div class="small muted">Por ejemplo, 10 significa que el informe mostrará cuántos niños había cada diez minutos. Puedes elegir cualquier valor entre 1 y 180.</div><div id="reportSettings"></div></div><div class="admin-section"><h3>Fichajes del equipo</h3><div class="setting-row"><label for="settingShifts">Activar fichajes<small>Si lo desactivas, desaparecen los controles y dejan de registrarse nuevos turnos. Los fichajes antiguos se conservan.</small></label><input class="setting-check" type="checkbox" id="settingShifts" checked></div></div><div class="admin-section"><h3>Estadísticas</h3><div class="setting-row"><label for="settingHistory">Estadísticas históricas<small>Permite consultar y comparar jornadas anteriores.</small></label><input class="setting-check" type="checkbox" id="settingHistory" checked></div><div class="setting-row"><label for="settingGraph">Gráfica de ocupación<small>Permite mostrar la gráfica en el panel de responsable y en los informes si también está seleccionada su sección.</small></label><input class="setting-check" type="checkbox" id="settingGraph" checked></div><div class="setting-row"><label for="settingLogo">Mostrar logo en los informes<small>Activa o desactiva el logotipo de AWA KIDS en la cabecera de los documentos.</small></label><input class="setting-check" type="checkbox" id="settingLogo" checked></div><div class="small muted">El pico máximo se calcula exclusivamente con niños presentes en Aula y Parque. Las dos zonas de Fuera nunca cuentan como ocupación.</div></div><div class="admin-section"><h3>Seguridad de responsables</h3><p class="small muted">Puedes cambiar la clave compartida de responsable. Para hacerlo necesitarás la clave actual.</p><label for="currentAdminSecret">Clave actual</label><input type="password" id="currentAdminSecret" autocomplete="off"><label for="newAdminSecret">Nueva clave</label><input type="password" id="newAdminSecret" minlength="8" autocomplete="new-password"><label for="confirmAdminSecret">Repite la nueva clave</label><input type="password" id="confirmAdminSecret" minlength="8" autocomplete="new-password"><button class="btn secondary" id="changeAdminSecretBtn" type="button">Cambiar clave de responsable</button></div><div class="modal-actions"><button class="btn primary" id="saveAdminSettings" type="button">Guardar configuración para todos</button></div></section>
+    <section class="admin-panel hidden" id="adminHistory"><div class="history-head"><div><h2>📈 Estadísticas históricas</h2><div class="small muted">Comparativa de jornadas oficiales registradas.</div></div><button class="btn secondary" id="refreshAdminHistory" type="button">Actualizar</button></div><div id="adminHistoryContent" class="archive-list"><div class="archive-empty">Pulsa Actualizar para consultar las jornadas.</div></div></section>
+    <div class="search-row"><input id="childSearch" type="search" placeholder="🔎 Buscar niño/a por nombre..." autocomplete="off"></div>
     <div class="bulkbar" id="bulkbar">
       <div class="bulk-left"><strong>MODO PRUEBA si la jornada no está iniciada.</strong><br><span id="selectedCount">0</span> niños seleccionados</div>
       <div class="bulk-actions">
         <button class="btn soft" data-bulk="Parque">🌳 Parque</button>
         <button class="btn soft" data-bulk="Aula">🎨 Aula</button>
-        <button class="btn soft" data-bulk="Fuera">🚪 Fuera</button>
+        <button class="btn soft" data-bulk="Fuera temporalmente">🚪 Fuera temporalmente</button><button class="btn soft" data-bulk="Fuera definitivamente">🏁 Fuera definitivamente</button>
         <button class="btn secondary" id="cancelBulk">Cancelar</button>
       </div>
     </div>
 
-    <section class="zones" aria-label="Zonas del miniclub">
-      <div class="zone" data-zone="Parque">
-        <div class="zone-head"><div class="zone-title"><span class="emoji">🌳</span> PARQUE</div><span class="count" id="count-Parque">0</span></div>
-        <div class="zone-body" id="zone-Parque"></div>
-      </div>
-      <div class="zone" data-zone="Aula">
-        <div class="zone-head"><div class="zone-title"><span class="emoji">🎨</span> AULA</div><span class="count" id="count-Aula">0</span></div>
-        <div class="zone-body" id="zone-Aula"></div>
-      </div>
-      <div class="zone" data-zone="Fuera">
-        <div class="zone-head"><div class="zone-title"><span class="emoji">🚪</span> FUERA</div><span class="count" id="count-Fuera">0</span></div>
-        <div class="zone-body" id="zone-Fuera"></div>
-      </div>
+    <section class="zones" aria-label="Zonas de AWA KIDS">
+      <div class="zone" data-zone="Parque"><div class="zone-head"><div class="zone-title"><span class="emoji">🌳</span> PARQUE</div><span class="count" id="count-Parque">0</span></div><div class="zone-body" id="zone-Parque"></div></div>
+      <div class="zone" data-zone="Aula"><div class="zone-head"><div class="zone-title"><span class="emoji">🎨</span> AULA</div><span class="count" id="count-Aula">0</span></div><div class="zone-body" id="zone-Aula"></div></div>
+      <div class="zone" data-zone="Fuera temporalmente"><div class="zone-head"><div class="zone-title"><span class="emoji">🚪</span> FUERA (TEMPORALMENTE)</div><span class="count" id="count-Fuera-temporalmente">0</span></div><div class="zone-body" id="zone-Fuera-temporalmente"></div></div>
+      <div class="zone" data-zone="Fuera definitivamente"><div class="zone-head"><div class="zone-title"><span class="emoji">🏁</span> FUERA DEFINITIVAMENTE</div><span class="count" id="count-Fuera-definitivamente">0</span></div><div class="zone-body" id="zone-Fuera-definitivamente"></div></div>
     </section>
 
     <section class="panel" id="archivePanel">
@@ -165,6 +169,10 @@
       </div>
     </section>
 
+    <section class="panel" id="shiftHistoryPanel">
+      <div class="history-head"><div><h2 style="margin-bottom:3px">🕒 Fichajes del equipo</h2><div class="small muted">Turnos registrados hoy, incluidos los turnos partidos.</div></div></div>
+      <div id="shiftHistory" class="archive-list"><div class="archive-empty">Todavía no hay turnos registrados.</div></div>
+    </section>
     <section class="panel">
       <div class="history-head">
         <div><h2 style="margin-bottom:3px">📋 Historial de movimientos</h2><div class="small muted">Todos los movimientos de esta jornada, del más reciente al más antiguo.</div></div>
@@ -193,6 +201,8 @@
       <h2>Nueva entrada</h2><div class="screen-warning" id="entryModeWarning">MODO PRUEBA: esta entrada no es un registro oficial.</div><p>Escribe un nombre por línea. Puedes registrar a varios niños de una vez.</p>
       <label for="names">Nombres de los niños y niñas *</label>
       <textarea id="names" required placeholder="Lucía&#10;Mateo&#10;Daniel"></textarea>
+      <label for="contactPhone">Teléfono de contacto (opcional)</label><input type="tel" id="contactPhone" inputmode="tel" placeholder="Ej. 600 123 123">
+      <label for="groupChoice">Grupo / hermanos (opcional)</label><select id="groupChoice"><option value="">Sin grupo</option><option value="__new__">＋ Crear un grupo nuevo para estos niños</option></select><input type="text" id="newGroupName" class="hidden" maxlength="80" placeholder="Nombre del grupo (ej. Familia García)">
       <label for="description">Descripción (opcional)</label>
       <input type="text" id="description" maxlength="120" placeholder="Ej. camiseta de Mickey">
       <div class="row2">
@@ -200,7 +210,7 @@
         <div><label for="bottomColor">Color de abajo (opcional)</label><input class="color-input" type="color" id="bottomColor" value="#263f68"></div>
       </div>
       <label for="entryZone">¿A qué zona entran? *</label>
-      <select id="entryZone"><option>Parque</option><option>Aula</option></select>
+      <select id="entryZone"><option value="Aula" selected>Aula</option><option value="Parque">Parque</option></select>
       <div class="modal-actions"><button type="button" class="btn secondary" data-close="entryDialog">Cancelar</button><button class="btn primary" type="submit">Registrar entrada</button></div>
     </form>
   </dialog>
@@ -209,7 +219,7 @@
     <form class="modal" id="moveForm">
       <h2 id="moveTitle">Mover niño/a</h2><div class="screen-warning" id="moveModeWarning">MODO PRUEBA: este movimiento no es un registro oficial.</div><p id="moveDescription">Confirma el cambio de zona.</p>
       <label for="moveDestination">Destino</label>
-      <select id="moveDestination"><option>Parque</option><option>Aula</option><option>Fuera</option></select>
+      <select id="moveDestination"><option value="Aula">Aula</option><option value="Parque">Parque</option><option value="Fuera temporalmente">Fuera (temporalmente)</option><option value="Fuera definitivamente">Fuera definitivamente</option></select><div class="screen-warning hidden" id="departureQuestion"><strong>Antes de continuar:</strong> pregunta a la persona adulta si va a volver a traer al niño/a o si se marcha definitivamente del restaurante.</div>
       <div class="modal-actions"><button type="button" class="btn secondary" data-close="moveDialog">Cancelar</button><button class="btn primary" type="submit">Confirmar movimiento</button></div>
     </form>
   </dialog>
@@ -218,12 +228,14 @@
     <form class="modal" id="editForm">
       <h2>Detalles de la tarjeta</h2><p>Los colores y la descripción son opcionales y se pueden completar más tarde.</p>
       <label for="editName">Nombre</label><input type="text" id="editName" required maxlength="80">
+      <label for="editPhone">Teléfono de contacto</label><input type="tel" id="editPhone" inputmode="tel" placeholder="Teléfono de contacto">
       <label for="editDescription">Descripción</label><input type="text" id="editDescription" maxlength="120" placeholder="Ej. camiseta de Mickey">
       <div class="row2"><div><label for="editTop">Color de arriba</label><input class="color-input" type="color" id="editTop"></div><div><label for="editBottom">Color de abajo</label><input class="color-input" type="color" id="editBottom"></div></div>
       <div class="modal-actions"><button type="button" class="btn secondary" data-close="editDialog">Cancelar</button><button class="btn primary" type="submit">Guardar detalles</button></div>
     </form>
   </dialog>
 
+<dialog id="shiftDialog"><form class="modal" id="shiftForm"><h2 id="shiftDialogTitle">¿A qué hora empiezas?</h2><p id="shiftDialogText">Registra tu hora real de entrada.</p><label for="shiftTime">Hora</label><input id="shiftTime" type="time" required><div class="modal-actions"><button type="button" class="btn secondary" data-close="shiftDialog">Cancelar</button><button type="submit" class="btn primary">Guardar fichaje</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -240,6 +252,10 @@
   let worker = sessionStorage.getItem('awaKidsWorker') || '';
   let session = null, day = today(), bulk = false, selected = new Set(), movingIds = [], editingId = null, draggedId = null, undoTimer = null;
   let remoteDayId = null, remoteMode = false, remoteDays = [], realtimeChannel = null, busy = false;
+  let workerId=null, currentShift=null, shiftRecords=[], groups=[];
+  let adminUnlocked=false, appSettings={interval_minutes:10,shifts_enabled:true,history_enabled:true,graph_enabled:true,report_sections:{movements:true,occupancy:true,names:true,workers:true,shifts:true,summary:true,zones:true,graph:true},include_logo:true};
+  const DEFAULT_SETTINGS=JSON.parse(JSON.stringify(appSettings));
+  const reportSectionLabels={movements:'Entradas, movimientos y salidas',occupancy:'Recuento de niños por intervalos',names:'Nombres de niños presentes en cada intervalo',workers:'Animadores con actividad en cada tramo',shifts:'Fichajes y duración de turnos',summary:'Resumen de estadísticas de la jornada',zones:'Desglose de ocupación por Aula y Parque',graph:'Gráfica de ocupación'};
 
   function save(){ localStorage.setItem(storeKey, JSON.stringify(db)); }
   function getPrototypeData(){
@@ -275,7 +291,7 @@
       console.error('No se pudo recargar la jornada oficial tras resetear las pruebas:',error);
     }
   }
-  function jornada(){ if(!db[day]) db[day]={children:[],events:[],active:false}; if(typeof db[day].active!=="boolean") db[day].active=false; return db[day]; }
+  function jornada(){ if(!db[day]) db[day]={children:[],events:[],active:false}; if(typeof db[day].active!=="boolean") db[day].active=false; (db[day].children||[]).forEach(c=>{if(c.zone==='Fuera')c.zone=c.departureType==='definitiva'?'Fuera definitivamente':'Fuera temporalmente';}); return db[day]; }
   function stamp(){ return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
   function nowIso(){ return new Date().toISOString(); }
   function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -285,7 +301,100 @@
     alert(`${prefix}.\n\n${error?.message || error?.details || 'Comprueba tu conexión e inténtalo de nuevo.'}`);
   }
   function setWorker(name){ worker=name.trim(); sessionStorage.setItem('awaKidsWorker',worker); $('activeWorker').textContent=worker; $('login').classList.add('hidden'); }
-  function showLogin(){ $('login').classList.remove('hidden'); $('worker').value=worker; $('worker').focus(); }
+  function isOutside(zone){return String(zone||'').startsWith('Fuera');}
+  function zoneKey(zone){return String(zone||'').replace(/\s+/g,'-');}
+  function dbZone(zone){return isOutside(zone)?'Fuera':zone;}
+  function displayZone(zone,departureType){if(zone==='Fuera')return departureType==='definitiva'?'Fuera definitivamente':'Fuera temporalmente';return zone;}
+  function reportSettingMarkup(){return Object.entries(reportSectionLabels).map(([key,label])=>`<div class="setting-row"><label for="report-${key}">${label}<small>${({movements:'Listado cronológico de todos los movimientos registrados.',occupancy:'Tabla con el número de niños presentes en cada corte.',names:'Incluye los nombres de quienes estaban dentro en cada corte.',workers:'Indica quién registró actividad en cada intervalo.',shifts:'Incluye los turnos y el tiempo trabajado por cada animador.',summary:'Añade totales, pico máximo y horas de mayor ocupación.',zones:'Separa los recuentos de Aula y Parque.',graph:'Representa visualmente la evolución de la ocupación.'})[key]}</small></label><input class="setting-check" type="checkbox" id="report-${key}" data-report-setting="${key}" checked></div>`).join('');}
+  async function loadAppSettings(){const {data,error}=await client.rpc('awa_get_app_settings');if(error)throw error;appSettings={...DEFAULT_SETTINGS,...(data||{}),report_sections:{...DEFAULT_SETTINGS.report_sections,...((data||{}).report_sections||{})}};applyAppSettings();}
+  function applyAppSettings(){const shifts=!!appSettings.shifts_enabled;$('shiftBar').classList.toggle('hidden',!shifts);$('shiftHistoryPanel').classList.toggle('hidden',!shifts);$('settingInterval').value=appSettings.interval_minutes||10;$('settingShifts').checked=shifts;$('settingHistory').checked=!!appSettings.history_enabled;$('settingGraph').checked=!!appSettings.graph_enabled;$('settingLogo').checked=appSettings.include_logo!==false;Object.keys(reportSectionLabels).forEach(k=>{const el=$('report-'+k);if(el)el.checked=appSettings.report_sections?.[k]!==false;});$('adminHistoryBtn').classList.toggle('hidden',!appSettings.history_enabled);$('adminChartSection').classList.toggle('hidden',!appSettings.graph_enabled);renderAdminDashboard();}
+  async function saveGlobalSettings(){if(!adminUnlocked){alert('Solo una persona responsable puede modificar la configuración.');return;}const interval=Math.max(1,Math.min(180,Number($('settingInterval').value)||10));const sections={};Object.keys(reportSectionLabels).forEach(k=>sections[k]=$('report-'+k).checked);const next={...appSettings,interval_minutes:interval,shifts_enabled:$('settingShifts').checked,history_enabled:$('settingHistory').checked,graph_enabled:$('settingGraph').checked,include_logo:$('settingLogo').checked,report_sections:sections};const secret=prompt('Por seguridad, introduce la clave actual de responsable para guardar los cambios:');if(!secret)return;setBusy(true);try{const {error}=await client.rpc('awa_admin_save_settings',{p_admin_secret:secret,p_settings:next});if(error)throw error;appSettings=next;applyAppSettings();alert('Configuración guardada. Se aplicará a todos los dispositivos.');}catch(e){notifyError(e,'No se ha podido guardar la configuración');}finally{setBusy(false);}}
+  async function changeAdminSecret(){const current=$('currentAdminSecret').value,newSecret=$('newAdminSecret').value,confirmSecret=$('confirmAdminSecret').value;if(!current||!newSecret){alert('Completa la clave actual y la nueva.');return;}if(newSecret.length<8){alert('La nueva clave debe tener al menos 8 caracteres.');return;}if(newSecret!==confirmSecret){alert('Las dos claves nuevas no coinciden.');return;}setBusy(true);try{const {error}=await client.rpc('awa_admin_change_secret',{p_current_secret:current,p_new_secret:newSecret});if(error)throw error;$('currentAdminSecret').value=$('newAdminSecret').value=$('confirmAdminSecret').value='';alert('La clave de responsable se ha cambiado correctamente.');}catch(e){notifyError(e,'No se ha podido cambiar la clave');}finally{setBusy(false);}}
+  async function showAdminPanel(which){if(!adminUnlocked){alert('Esta sección está reservada a responsables.');return;}if(which==='adminDashboard'&&day!==today())await loadDay(today());['adminDashboard','adminSettings','adminHistory'].forEach(id=>$(id).classList.toggle('hidden',id!==which));if(which==='adminDashboard')renderAdminDashboard();if(which==='adminHistory')await loadHistoricalStats();$(which).scrollIntoView({behavior:'smooth',block:'start'});}
+  function calculateOccupancy(events,interval){const ordered=[...events].sort((a,b)=>new Date(a.time)-new Date(b.time));if(!ordered.length)return [];const first=new Date(ordered[0].time).getTime(),last=new Date(ordered[ordered.length-1].time).getTime(),step=Math.max(1,interval||10)*60000,out=[];for(let t=first;t<=last;t+=step){const present=new Map();for(const e of ordered){if(new Date(e.time).getTime()>t)break;const id=e.childId||e.childName;if(e.kind==='Entrada'||e.kind==='Movimiento'||e.kind==='Reingreso'){if(isOutside(e.to))present.delete(id);else present.set(id,e.childName||'—');}else if(e.kind==='Salida')present.delete(id);else if(e.kind==='Corrección'){if(e.to==='Entrada anulada'||isOutside(e.to))present.delete(id);else if(e.to)present.set(id,e.childName||'—');}}out.push({time:t,count:present.size,names:[...present.values()]});}return out;}
+  function durationLabel(ms){if(!Number.isFinite(ms)||ms<0)return '—';const mins=Math.floor(ms/60000);return `${Math.floor(mins/60)} h ${String(mins%60).padStart(2,'0')} min`;}
+  function renderAdminDashboard(){if(!adminUnlocked||!$('adminDashboard'))return;const data=db[day]||{children:[],events:[],active:false};const children=data.children||[],inside=children.filter(c=>!isOutside(c.zone)),park=inside.filter(c=>c.zone==='Parque').length,aula=inside.filter(c=>c.zone==='Aula').length,unique=new Set(children.map(c=>c.id||c.name)).size;const shifts=shiftRecords||[],activeWorkers=new Set(shifts.filter(x=>!x.ended_at).map(x=>x.worker_id)).size;const cuts=calculateOccupancy(data.events||[],appSettings.interval_minutes);const peak=cuts.reduce((m,x)=>Math.max(m,x.count),0);const peakTimes=cuts.filter(x=>x.count===peak&&peak>0).map(x=>new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));const avg=cuts.length?(cuts.reduce((a,x)=>a+x.count,0)/cuts.length).toFixed(1):'0';const stats=[['Animadores activos',activeWorkers,`${shifts.length} turnos registrados hoy`],['Niños presentes',inside.length,`${aula} Aula · ${park} Parque`],['Total de niños que han pasado',unique,'Niños/as distintos registrados hoy'],['Pico máximo',peak,peakTimes.length?`A las ${[...new Set(peakTimes)].join(', ')}`:'Todavía sin ocupación'],['Promedio de ocupación',avg,'Media de los cortes configurados'],['Salidas temporales',children.filter(c=>c.zone==='Fuera temporalmente'||(c.zone==='Fuera'&&c.departureType==='temporal')).length,'Niños/as fuera temporalmente ahora'],['Salidas definitivas',children.filter(c=>c.zone==='Fuera definitivamente'||(c.zone==='Fuera'&&c.departureType==='definitiva')).length,'Niños/as que ya se han marchado']];$('adminStatsGrid').innerHTML=stats.map(([label,value,detail])=>`<div class="stat-card"><div class="stat-number">${esc(value)}</div><div class="stat-label">${esc(label)}</div><div class="stat-detail">${esc(detail)}</div></div>`).join('');const max=Math.max(1,...cuts.map(x=>x.count));$('adminOccupancyChart').innerHTML=cuts.length?cuts.map(x=>`<div class="admin-chart-bar" style="height:${Math.max(3,x.count/max*100)}%" title="${new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}: ${x.count}"><span>${new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join(''):'<div class="muted small">Todavía no hay datos de ocupación.</div>';$('adminPeakText').textContent=peak?`Mayor ocupación: ${peak} niños/as · ${[...new Set(peakTimes)].join(', ')} · Promedio: ${avg}`:'Todavía no hay suficientes movimientos para calcular la ocupación.';const byWorker={};shifts.forEach(x=>{const ms=new Date(x.ended_at||Date.now())-new Date(x.started_at);byWorker[x.worker_name]=(byWorker[x.worker_name]||0)+Math.max(0,ms);});$('adminWorkerDurations').innerHTML=Object.keys(byWorker).length?Object.entries(byWorker).sort((a,b)=>b[1]-a[1]).map(([name,ms])=>`<div class="archive-day"><strong>${esc(name)}</strong><span>${durationLabel(ms)}</span></div>`).join(''):'<div class="archive-empty">Todavía no hay fichajes.</div>';}
+  async function loadHistoricalStats(){if(!adminUnlocked||!appSettings.history_enabled)return;const host=$('adminHistoryContent');host.innerHTML='<div class="archive-empty">Consultando jornadas…</div>';try{const days=remoteDays.slice(0,60);const results=await Promise.all(days.map(async d=>{const [{data:children,error:ce},{data:events,error:ee}]=await Promise.all([client.from('awa_children').select('id,name,zone,departure_type').eq('day_id',d.id),client.from('awa_events').select('child_id,event_type,from_zone,to_zone,event_at,worker_name,details').eq('day_id',d.id).order('event_at',{ascending:true})]);if(ce)throw ce;if(ee)throw ee;const names={};(children||[]).forEach(c=>names[c.id]=c.name);const mapped=(events||[]).map(e=>mapEvent(e,names));const peakCuts=calculateOccupancy(mapped,appSettings.interval_minutes),peak=Math.max(0,...peakCuts.map(x=>x.count)),peakTimes=peakCuts.filter(x=>x.count===peak&&peak>0).map(x=>new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));return {date:d.day_date,total:new Set((children||[]).map(c=>c.id)).size,peak,peakTimes:[...new Set(peakTimes)],status:d.status};}));host.innerHTML=results.length?results.map(x=>`<div class="archive-day"><div><strong>${formatDay(x.date)}</strong><div class="small muted">${x.total} niños/as distintos · Pico máximo ${x.peak} (${x.peakTimes.join(', ')||'sin hora'}) · ${x.status==='active'?'Jornada oficial':'Cerrada'}</div></div><span class="tag">${x.peak} máximo</span></div>`).join(''):'<div class="archive-empty">Todavía no hay jornadas históricas.</div>';}catch(e){host.innerHTML='<div class="archive-empty">No se han podido consultar las estadísticas. Comprueba la conexión.</div>';console.error(e);}}
+
+  const normalizeName = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  async function resolveWorkerIdentity(typedName){
+    const norm=normalizeName(typedName);
+    const {data:exact,error}=await client.from('awa_workers').select('id,display_name,normalized_name').eq('normalized_name',norm).maybeSingle();
+    if(error) throw error;
+    if(exact){workerId=exact.id;sessionStorage.setItem('awaWorkerId',workerId);return exact.display_name;}
+    const {data:alias,error:ae}=await client.from('awa_worker_aliases').select('worker_id,alias').eq('normalized_alias',norm).maybeSingle();
+    if(ae) throw ae;
+    if(alias){
+      const {data:person,error:personErr}=await client.from('awa_workers').select('id,display_name').eq('id',alias.worker_id).single();
+      if(personErr) throw personErr;
+      if(confirm(`¿Querías decir ${person.display_name}?`)){workerId=person.id;sessionStorage.setItem('awaWorkerId',workerId);return person.display_name;}
+    }
+    const {data:prefixes,error:pe}=await client.from('awa_workers').select('id,display_name,normalized_name').like('normalized_name',`${norm}%`).limit(6);
+    if(pe) throw pe;
+    const unique=[...new Map((prefixes||[]).map(x=>[x.id,x])).values()];
+    if(unique.length===1 && confirm(`¿Querías decir ${unique[0].display_name}?`)){
+      workerId=unique[0].id;sessionStorage.setItem('awaWorkerId',workerId);
+      await client.from('awa_worker_aliases').upsert({worker_id:workerId,alias:typedName.trim(),normalized_alias:norm},{onConflict:'normalized_alias'});
+      return unique[0].display_name;
+    }
+    if(unique.length>1){
+      const choice=prompt(`Hay varios nombres parecidos:\n${unique.map((x,i)=>`${i+1}. ${x.display_name}`).join('\n')}\n\nEscribe el número correcto o pulsa Cancelar si eres otra persona.`);
+      const chosen=Number(choice)>=1?unique[Number(choice)-1]:null;
+      if(chosen){workerId=chosen.id;sessionStorage.setItem('awaWorkerId',workerId);await client.from('awa_worker_aliases').upsert({worker_id:workerId,alias:typedName.trim(),normalized_alias:norm},{onConflict:'normalized_alias'});return chosen.display_name;}
+    }
+    const {data:created,error:ce}=await client.from('awa_workers').insert({display_name:typedName.trim(),normalized_name:norm}).select().single();
+    if(ce) throw ce;
+    workerId=created.id;sessionStorage.setItem('awaWorkerId',workerId);return created.display_name;
+  }
+  function localDateTime(timeValue){
+    const [hh,mm]=timeValue.split(':').map(Number);
+    const d=new Date();d.setHours(hh,mm,0,0);return d.toISOString();
+  }
+  async function refreshShift(){
+    if(!appSettings.shifts_enabled){shiftRecords=[];currentShift=null;renderShift();renderAdminDashboard();return;}
+    if(!workerId){currentShift=null;renderShift();return;}
+    const {data,error}=await client.from('awa_shifts').select('*').eq('day_date',today()).order('started_at',{ascending:false});
+    if(error) throw error;
+    shiftRecords=data||[];
+    currentShift=shiftRecords.find(x=>x.worker_id===workerId && !x.ended_at)||null;
+    renderShift();renderAdminDashboard();
+    if(!currentShift && worker){
+      $('shiftDialogTitle').textContent=`¡Hola, ${worker}!`;
+      $('shiftDialogText').textContent='¿A qué hora estás entrando a trabajar?';
+      $('shiftTime').value=new Date().toTimeString().slice(0,5);
+      $('shiftDialog').showModal();
+    }
+  }
+  function renderShift(){
+    if(currentShift){
+      $('shiftStatus').textContent='Turno en curso';
+      $('shiftDetail').textContent='Entrada registrada a las '+new Date(currentShift.started_at).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+      $('shiftAction').textContent='Finalizar jornada';
+    }else{
+      $('shiftStatus').textContent='Sin turno activo';
+      $('shiftDetail').textContent='Puedes iniciar un turno cuando comiences a trabajar.';
+      $('shiftAction').textContent='Iniciar turno';
+    }
+    const clock=value=>value?new Date(value).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'—';
+    $('shiftHistory').innerHTML=shiftRecords.length?shiftRecords.map(r=>`<div class="archive-day"><div><strong>${esc(r.worker_name)}</strong><div class="small muted">${clock(r.started_at)} – ${r.ended_at?clock(r.ended_at):'En curso'}</div></div><span class="tag ${r.ended_at?'':'entry'}">${r.ended_at?'Finalizado':'En curso'}</span></div>`).join(''):'<div class="archive-empty">Todavía no hay turnos registrados.</div>';
+  }
+  async function saveShift(start){
+    const time=$('shiftTime').value;if(!time){alert('Indica una hora.');return;}
+    setBusy(true);
+    try{
+      if(start){
+        const {error}=await client.from('awa_shifts').insert({day_date:today(),worker_id:workerId,worker_name:worker,started_at:localDateTime(time)});
+        if(error) throw error;
+      }else if(currentShift){
+        const {error}=await client.from('awa_shifts').update({ended_at:localDateTime(time)}).eq('id',currentShift.id);
+        if(error) throw error;
+      }
+      $('shiftDialog').close();
+      await refreshShift();
+    }catch(e){notifyError(e,'No se ha podido guardar el fichaje');}
+    finally{setBusy(false);}
+  }
+  function showLogin(){ adminUnlocked=false;sessionStorage.removeItem('awaKidsAdminUnlocked');$('adminNav').classList.add('hidden');$('login').classList.remove('hidden');$('worker').value=worker;$('adminAccessKey').value='';$('worker').focus(); }
   function localRecord(child,kind,from,to){
     jornada().events.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),childId:child.id,childName:child.name,kind,from:from||'',to:to||'',actor:worker,time:nowIso(),clock:stamp(),mode:'prueba'});
   }
@@ -319,7 +428,7 @@
     stack.pop(); save(); selected.clear(); bulk=false; render(); $('undoToast').classList.add('hidden'); clearTimeout(undoTimer);
   }
   function formatDay(value){ if(!value)return ''; const [y,m,d]=value.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}); }
-  function mapChild(c){return {id:c.id,name:c.name,description:c.description||'',zone:c.zone,top:c.top_color||'',bottom:c.bottom_color||'',enteredAt:c.entered_at};}
+  function mapChild(c){return {id:c.id,name:c.name,description:c.description||'',zone:displayZone(c.zone,c.departure_type),departureType:c.departure_type||'temporal',top:c.top_color||'',bottom:c.bottom_color||'',phone:c.contact_phone||'',groupId:c.group_id||null,enteredAt:c.entered_at};}
   function mapEvent(e, childNames={}){
     const labels={entry:'Entrada',move:'Movimiento',exit:'Salida',reentry:'Reingreso',correction:'Corrección'};
     return {id:e.id,childId:e.child_id,childName:childNames[e.child_id]||e.details?.child_name||'—',kind:labels[e.event_type]||e.event_type,from:e.from_zone||'',to:e.to_zone||'',actor:e.worker_name,time:e.event_at,mode:'oficial',note:e.details?.note||''};
@@ -332,17 +441,18 @@
     day=value; selected.clear(); bulk=false;
     const found=remoteDays.find(d=>d.day_date===value);
     if(found){
-      const [{data:children,error:ce},{data:events,error:ee}]=await Promise.all([
+      const [{data:children,error:ce},{data:events,error:ee},{data:groupRows,error:ge}]=await Promise.all([
         client.from('awa_children').select('*').eq('day_id',found.id).order('entered_at',{ascending:true}),
-        client.from('awa_events').select('*').eq('day_id',found.id).order('event_at',{ascending:false})
+        client.from('awa_events').select('*').eq('day_id',found.id).order('event_at',{ascending:false}),
+        client.from('awa_groups').select('*').eq('day_id',found.id).order('created_at',{ascending:true})
       ]);
-      if(ce) throw ce; if(ee) throw ee;
+      if(ce) throw ce; if(ee) throw ee; if(ge) throw ge; groups=groupRows||[];
       const mapped=(children||[]).map(mapChild), names={}; mapped.forEach(c=>names[c.id]=c.name);
       const ev=(events||[]).map(e=>mapEvent(e,names));
       db[value]={children:mapped,events:ev,active:found.status==='active',undoStack:[]};
       remoteDayId=found.id; remoteMode=true;
     }else{
-      remoteDayId=null; remoteMode=false;
+      remoteDayId=null; remoteMode=false; groups=[];
       if(!db[value]) db[value]={children:[],events:[],active:false,undoStack:[]};
     }
     render();
@@ -360,16 +470,17 @@
     try{
       const {data,error}=await client.auth.signInWithPassword({email:SHARED_EMAIL,password});
       if(error) throw error;
-      session=data.session; setWorker(name); $('accessPassword').value='';
-      await fetchRemoteDays();
-      await loadDay(today());
-      subscribeRealtime();
+      session=data.session; const resolvedName=await resolveWorkerIdentity(name); setWorker(resolvedName); $('accessPassword').value='';
+      const adminKey=$('adminAccessKey').value; $('adminAccessKey').value=''; adminUnlocked=false; if(adminKey){const {data:isAdmin,error:adminErr}=await client.rpc('awa_admin_verify',{p_secret:adminKey});if(adminErr)throw adminErr;if(isAdmin){adminUnlocked=true;sessionStorage.setItem('awaKidsAdminUnlocked','true');}else{sessionStorage.removeItem('awaKidsAdminUnlocked');alert('La clave de responsable no coincide. Has entrado con permisos de animador.');}}else{sessionStorage.removeItem('awaKidsAdminUnlocked');}
+      $('adminNav').classList.toggle('hidden',!adminUnlocked); await loadAppSettings(); $('reportSettings').innerHTML=reportSettingMarkup(); applyAppSettings();
+      await fetchRemoteDays(); await loadDay(today());
+      subscribeRealtime(); if(appSettings.shifts_enabled)await refreshShift();
     }catch(e){notifyError(e,'No se ha podido iniciar sesión');}
     finally{setBusy(false);}
   }
   async function logout(){
     if(realtimeChannel) await client.removeChannel(realtimeChannel);
-    await client.auth.signOut(); session=null; remoteDayId=null; remoteMode=false; worker=''; sessionStorage.removeItem('awaKidsWorker'); showLogin();
+    await client.auth.signOut(); session=null; remoteDayId=null; remoteMode=false; worker='';adminUnlocked=false;sessionStorage.removeItem('awaKidsAdminUnlocked');sessionStorage.removeItem('awaKidsWorker'); showLogin();
   }
   function subscribeRealtime(){
     if(realtimeChannel) client.removeChannel(realtimeChannel);
@@ -377,6 +488,7 @@
       .on('postgres_changes',{event:'*',schema:'public',table:'awa_days'},async()=>{try{await refreshAll();}catch(e){console.error(e);}})
       .on('postgres_changes',{event:'*',schema:'public',table:'awa_children'},async payload=>{if(remoteDayId && (!payload.new?.day_id || payload.new.day_id===remoteDayId)){try{await refreshAll();}catch(e){console.error(e);}}})
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'awa_events'},async payload=>{if(remoteDayId && payload.new?.day_id===remoteDayId){try{await refreshAll();}catch(e){console.error(e);}}})
+      .on('postgres_changes',{event:'*',schema:'public',table:'awa_shifts'},async()=>{try{if(workerId&&appSettings.shifts_enabled) await refreshShift();}catch(e){console.error(e);}})
       .subscribe();
   }
   async function beginDay(){
@@ -408,7 +520,7 @@
     $('archiveList').querySelectorAll('[data-view-day]').forEach(button=>button.addEventListener('click',async()=>{try{await loadDay(button.dataset.viewDay);$('dayNotice').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){notifyError(e,'No se ha podido consultar la jornada');}}));
   }
   function render(){
-    const data=db[day]||{children:[],events:[],active:false,undoStack:[]};
+    const data=jornada();
     const official=!!data.active, isToday=day===today(), editable=isToday;
     $('modeBanner').classList.toggle('official',official&&isToday);
     $('modeTitle').textContent=!isToday?'CONSULTA DE JORNADA ANTERIOR':official?'JORNADA OFICIAL ACTIVADA':'MODO PRUEBA';
@@ -418,13 +530,13 @@
     $('moveModeWarning').innerHTML=official?'<strong>JORNADA OFICIAL:</strong> este movimiento quedará guardado en la nube.':'<strong>MODO PRUEBA:</strong> este movimiento solo se guarda en este dispositivo.';
     $('undoBtn').disabled=remoteMode;
     $('undoMessage').textContent=remoteMode?'Los registros oficiales no se pueden deshacer':'Acción registrada';
-    ['Parque','Aula','Fuera'].forEach(zone=>{
-      const list=data.children.filter(c=>c.zone===zone); $('count-'+zone).textContent=list.length;
-      const body=$('zone-'+zone); body.innerHTML=list.length?'':'<div class="empty">No hay niños en esta zona</div>';
+    ['Parque','Aula','Fuera temporalmente','Fuera definitivamente'].forEach(zone=>{
+      const query=($('childSearch')?.value||'').trim().toLocaleLowerCase('es'); const list=data.children.filter(c=>c.zone===zone && (!query || c.name.toLocaleLowerCase('es').includes(query) || (c.description||'').toLocaleLowerCase('es').includes(query))); $('count-'+zoneKey(zone)).textContent=list.length;
+      const body=$('zone-'+zoneKey(zone)); body.innerHTML=list.length?'':'<div class="empty">No hay niños en esta zona</div>';
       list.forEach(child=>{
         const el=document.createElement('article'); el.className='child'+(selected.has(child.id)?' selected':''); el.draggable=editable&&!bulk; el.dataset.id=child.id;
         const clothes=(child.top||child.bottom)?`<div class="clothes">${child.top?`<span class="swatch" title="Arriba" style="background:${esc(child.top)}"></span>`:''}${child.bottom?`<span class="swatch" title="Abajo" style="background:${esc(child.bottom)}"></span>`:''}</div>`:'';
-        el.innerHTML=`<div class="child-top"><div><div class="child-name">${esc(child.name)}${official?'':'<span class="test-stamp">PRUEBA</span>'}</div>${child.description?`<div class="child-meta">${esc(child.description)}</div>`:''}</div>${bulk?`<input class="check" type="checkbox" aria-label="Seleccionar ${esc(child.name)}" ${selected.has(child.id)?'checked':''}>`:''}</div>${clothes}<div class="child-buttons">${!editable||bulk?'':`<button class="mini" data-action="move">↔ Mover</button><button class="mini" data-action="edit">✎ Detalles</button>`}</div>`;
+        el.innerHTML=`<div class="child-top"><div><div class="child-name">${esc(child.name)}${official?'':'<span class="test-stamp">PRUEBA</span>'}</div>${child.description?`<div class="child-meta">${esc(child.description)}</div>`:''}${child.phone?`<a class="child-phone" href="tel:${esc(child.phone.replace(/[^+0-9]/g,''))}" onclick="event.stopPropagation()">☎ ${esc(child.phone)}</a>`:''}${child.groupId?`<div class="group-label">${esc(groups.find(g=>g.id===child.groupId)?.name||'Grupo')}</div>`:''}</div>${bulk?`<input class="check" type="checkbox" aria-label="Seleccionar ${esc(child.name)}" ${selected.has(child.id)?'checked':''}>`:''}</div>${clothes}<div class="child-buttons">${!editable||bulk?'':`<button class="mini" data-action="move">↔ Mover</button><button class="mini" data-action="edit">✎ Detalles</button>`}</div>`;
         if(bulk&&editable) el.addEventListener('click',()=>toggleSelect(child.id));
         else if(editable){el.querySelector('[data-action="move"]').addEventListener('click',e=>{e.stopPropagation();openMove([child.id]);});el.querySelector('[data-action="edit"]').addEventListener('click',e=>{e.stopPropagation();openEdit(child);});el.addEventListener('dragstart',e=>{draggedId=child.id;e.dataTransfer.setData('text/plain',child.id);});}
         body.appendChild(el);
@@ -434,155 +546,53 @@
     $('historyCount').textContent=`${sorted.length} ${sorted.length===1?'movimiento':'movimientos'}`;
     $('historyBody').innerHTML=sorted.length?sorted.map(ev=>{
       const kindClass=ev.kind==='Entrada'?'entry':ev.kind==='Salida'?'exit':'move';
-      const zone=ev.kind==='Entrada'?`→ ${esc(ev.to)}`:ev.kind==='Salida'?`${esc(ev.from)} → Fuera`:ev.kind==='Corrección'?(ev.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${esc(ev.to)}`):`${esc(ev.from)} → ${esc(ev.to)}`;
+      const zone=ev.kind==='Entrada'?`→ ${esc(ev.to)}`:ev.kind==='Salida'?`${esc(ev.from)} → ${esc(ev.to||'Fuera')}`:ev.kind==='Corrección'?(ev.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${esc(ev.to)}`):`${esc(ev.from)} → ${esc(ev.to)}`;
       const time=new Date(ev.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
       return `<tr><td>${time}</td><td><strong>${esc(ev.childName)}</strong></td><td><span class="tag ${kindClass}">${esc(ev.kind)}</span>${ev.mode==='prueba'?'<span class="test-stamp">PRUEBA · NO OFICIAL</span>':''}${ev.note?`<div class="small muted">${esc(ev.note)}</div>`:''}</td><td>${zone}</td><td>${esc(ev.actor)}</td></tr>`;
     }).join(''):'<tr><td colspan="5" class="muted">Todavía no hay movimientos.</td></tr>';
     $('dayNotice').textContent=(day===today()?`Jornada de hoy · ${formatDay(day)}`:`Consultando jornada del ${formatDay(day)}`)+(official?' · REGISTRO OFICIAL EN LA NUBE':' · MODO PRUEBA: NO OFICIAL');
     $('dayPicker').value=day; $('bulkbar').classList.toggle('show',bulk); $('bulkMode').textContent=bulk?'✓ Selección activada':'☑ Movimiento múltiple'; $('selectedCount').textContent=selected.size;
-    $('newEntry').disabled=!editable; $('bulkMode').disabled=!editable; renderArchive();
+    $('newEntry').disabled=!editable; $('bulkMode').disabled=!editable; renderArchive(); if(adminUnlocked)renderAdminDashboard();
   }
   function toggleSelect(id){selected.has(id)?selected.delete(id):selected.add(id);render();}
   function openMove(ids){
     if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return;}
     movingIds=ids;const children=jornada().children.filter(c=>ids.includes(c.id));const single=children.length===1;
     $('moveTitle').textContent=single?`Mover a ${children[0].name}`:`Mover ${children.length} niños/as`;
-    $('moveDescription').textContent=single?'Confirma la nueva zona del niño o niña.':'Todos los niños seleccionados pasarán a la zona elegida.';
-    $('moveDestination').value=single?(children[0].zone==='Parque'?'Aula':'Parque'):'Parque';$('moveDialog').showModal();
+    $('moveDescription').textContent=single?'Confirma el nuevo destino del niño o niña.':'Todos los niños seleccionados pasarán al destino elegido.';$('departureQuestion').classList.add('hidden');
+    $('moveDestination').value=single?(children[0].zone==='Parque'?'Aula':'Parque'):'Aula';$('moveDialog').showModal();
   }
   async function applyMove(ids,destination){
     if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return 0;}
-    const data=jornada();let changed=0,changes=[];
-    if(remoteMode){
-      setBusy(true);
-      try{
-        for(const id of ids){const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)continue;
-          const {error}=await client.rpc('awa_move_child',{p_child_id:id,p_to_zone:destination,p_worker_name:worker});if(error)throw error;changed++;
-        }
-        await loadDay(today());
-      }catch(e){notifyError(e,'No se ha podido registrar el movimiento');}
-      finally{setBusy(false);}
-    }else{
-      ids.forEach(id=>{const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)return;const from=c.zone;c.zone=destination;localRecord(c,destination==='Fuera'?'Salida':from==='Fuera'?'Reingreso':'Movimiento',from,destination);changes.push({childId:c.id,beforeZone:from,afterZone:destination});changed++;});
-      if(changes.length)addUndoAction(changes.length===1?'Movimiento registrado':'Movimiento múltiple registrado',changes);
-      selected.clear();bulk=false;save();render();
-    }
+    if(isOutside(destination)){const choice=destination==='Fuera definitivamente'?'definitiva':'temporal';const question=choice==='temporal'?'¿La persona adulta confirma que volverá a traer al niño/a?':'¿La persona adulta confirma que se marcha definitivamente del restaurante con el niño/a?';if(!confirm(`IMPORTANTE: antes de registrar la salida, pregunta si van a volver a traer al niño/a o si se marchan definitivamente.\n\n${question}`))return 0;}
+    const data=jornada();let changed=0,changes=[];const targetDbZone=dbZone(destination),departureType=isOutside(destination)?(destination==='Fuera definitivamente'?'definitiva':'temporal'):null;
+    if(remoteMode){setBusy(true);try{for(const id of ids){const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)continue;const {error}=await client.rpc('awa_move_child_extended',{p_child_id:id,p_to_zone:targetDbZone,p_departure_type:departureType,p_worker_name:worker});if(error)throw error;changed++;}await loadDay(today());}catch(e){notifyError(e,'No se ha podido registrar el movimiento');}finally{setBusy(false);}}
+    else{ids.forEach(id=>{const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)return;const from=c.zone;c.zone=destination;c.departureType=departureType;localRecord(c,isOutside(destination)?'Salida':isOutside(from)?'Reingreso':'Movimiento',from,destination);changes.push({childId:c.id,beforeZone:from,afterZone:destination});changed++;});if(changes.length)addUndoAction(changes.length===1?'Movimiento registrado':'Movimiento múltiple registrado',changes);selected.clear();bulk=false;save();render();}
     selected.clear();bulk=false;return changed;
   }
   function openEdit(child){
     if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return;}
-    editingId=child.id;$('editName').value=child.name;$('editDescription').value=child.description||'';$('editTop').value=child.top||'#ffffff';$('editBottom').value=child.bottom||'#ffffff';$('editDialog').showModal();
+    editingId=child.id;$('editName').value=child.name;$('editDescription').value=child.description||'';$('editPhone').value=child.phone||'';$('editTop').value=child.top||'#ffffff';$('editBottom').value=child.bottom||'#ffffff';$('editDialog').showModal();
   }
-  function exportRecords(){
+  async function exportRecords(){
     const data=jornada(),rows=[...data.events].sort((a,b)=>a.time.localeCompare(b.time));
     if(!rows.length){alert('Esta jornada todavía no tiene movimientos.');return;}
     const win=window.open('','_blank');if(!win){alert('Permite las ventanas emergentes para generar el documento.');return;}
-
-    const logo='https://i.postimg.cc/C1N4CMCB/images-%2843%29.jpg';
-    const dateLabel=formatDay(day);
-    const movementRows=rows.map(e=>{
-      const time=new Date(e.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-      const zone=e.kind==='Entrada'?`Entrada en ${e.to}`:e.kind==='Salida'?`Salida desde ${e.from}`:e.kind==='Corrección'?(e.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${e.to}`):`${e.from} → ${e.to}`;
-      return `<tr><td>${time}</td><td><strong>${esc(e.childName)}</strong></td><td>${esc(e.kind)}${e.mode==='prueba'?' · MODO PRUEBA / NO OFICIAL':''}${e.note?' · '+esc(e.note):''}</td><td>${esc(zone)}</td><td>${esc(e.actor||'—')}</td></tr>`;
-    }).join('');
-
-    // Reconstruye la presencia a partir del historial, sin usar el estado actual
-    // de las tarjetas, para que cada corte horario refleje ese momento concreto.
-    const chronological=[...rows].sort((a,b)=>new Date(a.time)-new Date(b.time));
-    const firstEntry=chronological.find(e=>e.kind==='Entrada')||chronological[0];
-    const firstTime=new Date(firstEntry.time).getTime();
-    const lastTime=new Date(chronological[chronological.length-1].time).getTime();
-    const halfHour=30*60*1000;
-    const checkpoints=[];
-    for(let t=firstTime;t<=lastTime;t+=halfHour) checkpoints.push(t);
-    if(!checkpoints.length) checkpoints.push(firstTime);
-
-    const hourlyRows=checkpoints.map((cut,index)=>{
-      const present=new Map();
-      chronological.filter(e=>new Date(e.time).getTime()<=cut).forEach(e=>{
-        const id=e.childId||e.childName;
-        if(e.kind==='Entrada'||e.kind==='Movimiento'||e.kind==='Reingreso'){
-          if(e.to==='Fuera') present.delete(id);
-          else present.set(id,e.childName||'—');
-        }else if(e.kind==='Salida'){
-          present.delete(id);
-        }else if(e.kind==='Corrección'){
-          if(e.to==='Entrada anulada') present.delete(id);
-          else if(e.to&&e.to!=='Fuera') present.set(id,e.childName||'—');
-          else present.delete(id);
-        }
-      });
-      const names=[...present.values()].sort((a,b)=>a.localeCompare(b,'es'));
-      const nextCut=cut+halfHour;
-      const actors=[...new Set(chronological
-        .filter(e=>{const t=new Date(e.time).getTime();return t>=cut&&t<nextCut&&e.actor;})
-        .map(e=>e.actor))];
-      const timeLabel=new Date(cut).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-      return `<tr><td><strong>${timeLabel}</strong></td><td class="number">${names.length}</td><td>${names.length?names.map(esc).join(', '):'<span class="muted">Ningún niño/a</span>'}</td><td>${actors.length?actors.map(esc).join(', '):'<span class="muted">Sin registros en este tramo</span>'}</td></tr>`;
-    }).join('');
-
-    const status=data.active?'JORNADA OFICIAL':'MODO PRUEBA · NO OFICIAL';
-    win.document.write(`<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AWA KIDS - ${esc(dateLabel)}</title>
-<style>
-  *{box-sizing:border-box}
-  body{font-family:Arial,Helvetica,sans-serif;color:#253b3a;margin:0;padding:18mm 16mm;font-size:11px}
-  .section-header{text-align:center;margin:0 0 24px;break-inside:avoid;page-break-inside:avoid}
-  .report-logo{display:block;width:155px;height:155px;object-fit:contain;margin:0 auto 15px}
-  h1{font-size:21px;letter-spacing:.04em;color:#087f7a;margin:0 0 7px}
-  .subtitle{font-size:13px;font-weight:600;color:#3e5553;margin:0 0 10px}
-  .meta{font-size:10px;color:#667775;margin:4px 0}
-  h2{font-size:14px;color:#087f7a;margin:22px 0 9px}
-  table{width:100%;border-collapse:collapse;margin-top:16px;table-layout:auto}
-  thead{display:table-header-group}
-  th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #dce8e6;vertical-align:top;overflow-wrap:anywhere}
-  th{background:#e6f5f2;color:#087f7a;font-size:10px;text-transform:uppercase;letter-spacing:.03em}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  .number{text-align:center;font-size:13px;font-weight:700;width:75px}
-  .muted{color:#8a9997}
-  .section-break{break-before:page;page-break-before:always}
-  .explanation{font-size:9px;color:#687976;line-height:1.45;margin-top:12px}
-  @page{margin:16mm}
-  @media screen{body{max-width:950px;margin:24px auto;padding:24px;box-shadow:0 2px 18px #00000012}}
-  @media print{body{padding:0}.section-break{break-before:page;page-break-before:always}}
-</style>
-</head>
-<body>
-  <section>
-    <div class="section-header">
-      <img class="report-logo" src="${logo}" alt="AWA KIDS">
-      <h1>AWA KIDS - ${esc(dateLabel)}</h1>
-      <p class="subtitle">Registro de entradas, movimientos y salidas de niños/as</p>
-      <p class="meta"><strong>${status}</strong></p>
-      <p class="meta">Total: ${rows.length} movimientos</p>
-    </div>
-    <table>
-      <thead><tr><th>Hora</th><th>Niño/a</th><th>Movimiento</th><th>Zona</th><th>Registrado por</th></tr></thead>
-      <tbody>${movementRows}</tbody>
-    </table>
-  </section>
-
-  <section class="section-break">
-    <div class="section-header">
-      <img class="report-logo" src="${logo}" alt="AWA KIDS">
-      <h1>AWA KIDS - ${esc(dateLabel)}</h1>
-      <p class="subtitle">Número de niños por horas</p>
-      <p class="meta"><strong>${status}</strong></p>
-    </div>
-    <table>
-      <thead><tr><th>Hora del corte</th><th>N.º niños/as</th><th>Detalles · Niños/as presentes</th><th>Animador/es con actividad en el tramo</th></tr></thead>
-      <tbody>${hourlyRows}</tbody>
-    </table>
-    <p class="explanation">El recuento incluye a los niños/as que se encontraban en Parque o Aula en cada corte; quienes estaban en Fuera no se contabilizan. Los animadores indicados son quienes registraron movimientos durante ese tramo de 30 minutos. La aplicación no conserva un historial de los periodos en que cada persona mantuvo la sesión abierta.</p>
-  </section>
-  <script>window.onload=()=>window.print();<\/script>
-</body>
-</html>`);
-    win.document.close();
+    const settings=appSettings,sections=settings.report_sections||{},interval=Math.max(1,Number(settings.interval_minutes)||10),logo='https://i.postimg.cc/C1N4CMCB/images-%2843%29.jpg',dateLabel=formatDay(day),status=data.active?'JORNADA OFICIAL':'MODO PRUEBA · NO OFICIAL';
+    let shiftsForDay=[];if(settings.shifts_enabled){const {data:shiftData,error}=await client.from('awa_shifts').select('*').eq('day_date',day).order('started_at',{ascending:true});if(!error)shiftsForDay=shiftData||[];}
+    const chronological=[...rows].sort((a,b)=>new Date(a.time)-new Date(b.time)),cuts=calculateOccupancy(chronological,interval),children=data.children||[],uniqueChildren=new Set(children.map(c=>c.id||c.name)).size,peak=cuts.reduce((m,x)=>Math.max(m,x.count),0),peakTimes=cuts.filter(x=>x.count===peak&&peak>0).map(x=>new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));
+    const movementRows=rows.map(e=>{const time=new Date(e.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),zone=e.kind==='Entrada'?`Entrada en ${e.to}`:e.kind==='Salida'?`Salida desde ${e.from} → ${e.to||'Fuera'}`:e.kind==='Corrección'?(e.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${e.to}`):`${e.from} → ${e.to}`;return `<tr><td>${time}</td><td><strong>${esc(e.childName)}</strong></td><td>${esc(e.kind)}${e.mode==='prueba'?' · MODO PRUEBA / NO OFICIAL':''}${e.note?' · '+esc(e.note):''}</td><td>${esc(zone)}</td><td>${esc(e.actor||'—')}</td></tr>`;}).join('');
+    const hourlyRows=cuts.map((cut,i)=>{const names=[...cut.names].sort((a,b)=>a.localeCompare(b,'es'));const next=cuts[i+1]?.time??(cut.time+interval*60000);const actors=[...new Set(chronological.filter(e=>{const t=new Date(e.time).getTime();return t>=cut.time&&t<next&&e.actor;}).map(e=>e.actor))];const zonesAtCut=new Map();for(const e of chronological){if(new Date(e.time).getTime()>cut.time)break;const id=e.childId||e.childName;if(e.kind==='Entrada'||e.kind==='Movimiento'||e.kind==='Reingreso'){if(!isOutside(e.to))zonesAtCut.set(id,e.to);}else if(e.kind==='Salida'||(e.kind==='Corrección'&&isOutside(e.to)))zonesAtCut.delete(id);}const aula=[...zonesAtCut.values()].filter(x=>x==='Aula').length,parque=[...zonesAtCut.values()].filter(x=>x==='Parque').length;return `<tr><td><strong>${new Date(cut.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</strong></td><td class="number">${cut.count}</td>${sections.names!==false?`<td>${names.length?names.map(esc).join(', '):'<span class="muted">Ningún niño/a</span>'}</td>`:''}${sections.zones!==false?`<td>${aula} Aula · ${parque} Parque</td>`:''}${sections.workers!==false?`<td>${actors.length?actors.map(esc).join(', '):'<span class="muted">Sin registros en el tramo</span>'}</td>`:''}</tr>`;}).join('');
+    const shiftRows=shiftsForDay.map(x=>{const ms=new Date(x.ended_at||Date.now())-new Date(x.started_at);return `<tr><td>${esc(x.worker_name)}</td><td>${new Date(x.started_at).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</td><td>${x.ended_at?new Date(x.ended_at).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'En curso'}</td><td>${durationLabel(ms)}</td></tr>`;}).join('');
+    const summary=`<section class="section-break"><h2>Resumen de la jornada</h2><div class="summary-grid"><div><strong>${uniqueChildren}</strong><span>Niños/as distintos</span></div><div><strong>${peak}</strong><span>Pico máximo de ocupación</span></div><div><strong>${cuts.length?(cuts.reduce((a,x)=>a+x.count,0)/cuts.length).toFixed(1):'0'}</strong><span>Promedio de ocupación</span></div><div><strong>${rows.length}</strong><span>Movimientos registrados</span></div></div><p>Horas de mayor ocupación: ${peakTimes.length?peakTimes.join(', '):'Sin datos'}.</p></section>`;
+    const chart=cuts.length?`<section class="section-break"><h2>Gráfica de ocupación</h2><div class="chart">${cuts.map(x=>`<div class="bar" style="height:${Math.max(2,x.count/Math.max(1,peak)*100)}%" title="${new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}: ${x.count}"><span>${new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')}</div></section>`:'';
+    const sectionsHtml=[];
+    if(sections.movements!==false)sectionsHtml.push(`<section><h2>Registro de entradas, movimientos y salidas</h2><table><thead><tr><th>Hora</th><th>Niño/a</th><th>Movimiento</th><th>Zona</th><th>Registrado por</th></tr></thead><tbody>${movementRows}</tbody></table></section>`);
+    if(sections.occupancy!==false)sectionsHtml.push(`<section class="section-break"><h2>Ocupación cada ${interval} minutos</h2><table><thead><tr><th>Hora</th><th>N.º niños/as</th>${sections.names!==false?'<th>Niños/as presentes</th>':''}${sections.zones!==false?'<th>Distribución</th>':''}${sections.workers!==false?'<th>Animadores con actividad</th>':''}</tr></thead><tbody>${hourlyRows}</tbody></table><p class="explanation">El recuento incluye exclusivamente a los niños/as que se encontraban en Aula o Parque. Las salidas temporales y definitivas no cuentan como ocupación.</p></section>`);
+    if(sections.summary!==false)sectionsHtml.push(summary);
+    if(sections.shifts!==false&&settings.shifts_enabled)sectionsHtml.push(`<section class="section-break"><h2>Fichajes y duración de turnos</h2><table><thead><tr><th>Animador/a</th><th>Inicio</th><th>Fin</th><th>Duración</th></tr></thead><tbody>${shiftRows||'<tr><td colspan="4">No hay fichajes registrados.</td></tr>'}</tbody></table></section>`);
+    if(sections.graph!==false&&settings.graph_enabled)sectionsHtml.push(chart);
+    win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWA KIDS - ${esc(dateLabel)}</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#253b3a;margin:0;padding:16mm;font-size:11px}.section-header{text-align:center;margin:0 0 24px}.report-logo{display:block;width:130px;height:130px;object-fit:contain;margin:0 auto 12px}h1{font-size:21px;color:#087f7a;margin:0 0 7px}h2{font-size:15px;color:#087f7a;margin:18px 0 9px}.meta{font-size:10px;color:#667775}table{width:100%;border-collapse:collapse;margin:10px 0 18px}th,td{text-align:left;padding:7px;border-bottom:1px solid #dce8e6;vertical-align:top}th{background:#e6f5f2;color:#087f7a;font-size:9px;text-transform:uppercase}.number{text-align:center;font-weight:bold}.muted{color:#8a9997}.section-break{break-before:page;page-break-before:always}.explanation{font-size:9px;color:#687976}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.summary-grid div{background:#edf7f5;padding:12px;border-radius:8px}.summary-grid strong{display:block;font-size:22px;color:#087f7a}.summary-grid span{font-size:9px}.chart{height:170px;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid #aaa;padding:8px 0 25px}.bar{flex:1;min-width:4px;background:#079f98;position:relative;border-radius:3px 3px 0 0}.bar span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:7px;white-space:nowrap}@page{margin:14mm}@media print{body{padding:0}}</style></head><body><div class="section-header">${settings.include_logo!==false?`<img class="report-logo" src="${logo}" alt="AWA KIDS">`:''}<h1>AWA KIDS - ${esc(dateLabel)}</h1><p class="meta">${status}</p><p class="meta">Configuración general · Cortes cada ${interval} minutos</p></div>${sectionsHtml.join('')}<script>window.onload=()=>window.print();<\/script></body></html>`);win.document.close();
   }
 
   $('startDayBtn').addEventListener('click',()=>{$('startDayQuestion').textContent=`¿Está seguro de que desea iniciar la jornada de hoy, ${formatDay(day)}?`; $('startDayDialog').showModal();});
@@ -593,20 +603,21 @@
   $('changeWorker').addEventListener('click',showLogin);
   $('dayPicker').addEventListener('change',async e=>{try{await loadDay(e.target.value||today());}catch(err){notifyError(err,'No se ha podido cambiar de jornada');}});
   $('dayPicker').max=today();
-  $('newEntry').addEventListener('click',()=>{if(day!==today()){alert('Solo puedes registrar entradas en la jornada de hoy.');return;}$('entryForm').reset();$('entryDialog').showModal();});
+  $('newEntry').addEventListener('click',()=>{if(day!==today()){alert('Solo puedes registrar entradas en la jornada de hoy.');return;}$('entryForm').reset();$('newGroupName').classList.add('hidden');$('groupChoice').innerHTML='<option value="">Sin grupo</option><option value="__new__">＋ Crear un grupo nuevo para estos niños</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');$('entryDialog').showModal();});
   $('entryForm').addEventListener('submit',async e=>{
     e.preventDefault();if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');$('entryDialog').close();return;}
     const names=$('names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;
-    const zone=$('entryZone').value,description=$('description').value.trim(),top=$('topColor').value,bottom=$('bottomColor').value;
+    const zone=$('entryZone').value,description=$('description').value.trim(),phone=$('contactPhone').value.trim(),top=$('topColor').value,bottom=$('bottomColor').value;
+    let groupId=$('groupChoice').value; if(groupId==='__new__'){const groupName=$('newGroupName').value.trim()||`Grupo ${groups.length+1}`; if(remoteMode){const {data:g,error:ge}=await client.from('awa_groups').insert({day_id:remoteDayId,name:groupName,created_by:worker}).select().single();if(ge){notifyError(ge,'No se ha podido crear el grupo');return;}groupId=g.id;groups.push(g);}else{groupId='local-'+Date.now();groups.push({id:groupId,name:groupName});}}
     if(remoteMode){
       setBusy(true);
-      try{for(const name of names){const {error}=await client.rpc('awa_add_child',{p_day_id:remoteDayId,p_name:name,p_worker_name:worker,p_zone:zone,p_description:description||null,p_top_color:top==='#d95c72'?null:top,p_bottom_color:bottom==='#263f68'?null:bottom});if(error)throw error;}
+      try{for(const name of names){const {error}=await client.rpc('awa_add_child',{p_day_id:remoteDayId,p_name:name,p_worker_name:worker,p_zone:zone,p_description:description||null,p_top_color:top==='#d95c72'?null:top,p_bottom_color:bottom==='#263f68'?null:bottom});if(error)throw error; const {data:created,error:findErr}=await client.from('awa_children').select('id').eq('day_id',remoteDayId).eq('name',name).order('entered_at',{ascending:false}).limit(1).maybeSingle();if(findErr)throw findErr;if(created){const {error:updateErr}=await client.from('awa_children').update({contact_phone:phone||null,group_id:groupId||null}).eq('id',created.id);if(updateErr)throw updateErr;}}
         await loadDay(today());$('entryDialog').close();
       }catch(err){notifyError(err,'No se ha podido registrar la entrada');}
       finally{setBusy(false);}
     }else{
       const data=jornada(),changes=[];
-      names.forEach(name=>{const child={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,description,top:top==='#d95c72'?'':top,bottom:bottom==='#263f68'?'':bottom,zone};data.children.push(child);localRecord(child,'Entrada','',zone);changes.push({childId:child.id,beforeZone:'Anulado',afterZone:zone});});
+      names.forEach(name=>{const child={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,description,phone,groupId:groupId||null,top:top==='#d95c72'?'':top,bottom:bottom==='#263f68'?'':bottom,zone};data.children.push(child);localRecord(child,'Entrada','',zone);changes.push({childId:child.id,beforeZone:'Anulado',afterZone:zone});});
       addUndoAction(names.length===1?'Entrada registrada':'Entradas múltiples registradas',changes);save();$('entryDialog').close();render();
     }
   });
@@ -616,11 +627,11 @@
   $('moveForm').addEventListener('submit',async e=>{e.preventDefault();const n=await applyMove(movingIds,$('moveDestination').value);$('moveDialog').close();});
   $('editForm').addEventListener('submit',async e=>{
     e.preventDefault();if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');$('editDialog').close();return;}
-    const values={name:$('editName').value.trim(),description:$('editDescription').value.trim(),top:$('editTop').value==='#ffffff'?null:$('editTop').value,bottom:$('editBottom').value==='#ffffff'?null:$('editBottom').value};
+    const values={name:$('editName').value.trim(),description:$('editDescription').value.trim(),phone:$('editPhone').value.trim(),top:$('editTop').value==='#ffffff'?null:$('editTop').value,bottom:$('editBottom').value==='#ffffff'?null:$('editBottom').value};
     if(remoteMode){
-      setBusy(true);try{const {error}=await client.rpc('awa_edit_child',{p_child_id:editingId,p_name:values.name,p_description:values.description||null,p_top_color:values.top,p_bottom_color:values.bottom,p_worker_name:worker});if(error)throw error;await loadDay(today());$('editDialog').close();}
+      setBusy(true);try{const {error}=await client.rpc('awa_edit_child',{p_child_id:editingId,p_name:values.name,p_description:values.description||null,p_top_color:values.top,p_bottom_color:values.bottom,p_worker_name:worker});if(error)throw error;const {error:phoneErr}=await client.from('awa_children').update({contact_phone:values.phone||null}).eq('id',editingId);if(phoneErr)throw phoneErr;await loadDay(today());$('editDialog').close();}
       catch(err){notifyError(err,'No se han podido guardar los detalles');}finally{setBusy(false);}
-    }else{const c=jornada().children.find(x=>x.id===editingId);if(c){c.name=values.name;c.description=values.description||'';c.top=values.top||'';c.bottom=values.bottom||'';save();render();}$('editDialog').close();}
+    }else{const c=jornada().children.find(x=>x.id===editingId);if(c){c.name=values.name;c.description=values.description||'';c.phone=values.phone||'';c.top=values.top||'';c.bottom=values.bottom||'';save();render();}$('editDialog').close();}
   });
   document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.close).close()));
   document.querySelectorAll('.zone-body').forEach(body=>{
@@ -629,7 +640,14 @@
     body.addEventListener('drop',async e=>{if(day!==today())return;e.preventDefault();body.classList.remove('drag-over');const id=e.dataTransfer.getData('text/plain')||draggedId;const zone=body.closest('.zone').dataset.zone;if(id)await applyMove([id],zone);});
   });
   $('exportBtn').addEventListener('click',exportRecords);
+  $('adminDashboardBtn').addEventListener('click',()=>showAdminPanel('adminDashboard'));$('adminSettingsBtn').addEventListener('click',()=>showAdminPanel('adminSettings'));$('adminHistoryBtn').addEventListener('click',()=>showAdminPanel('adminHistory'));$('saveAdminSettings').addEventListener('click',saveGlobalSettings);$('changeAdminSecretBtn').addEventListener('click',changeAdminSecret);$('refreshAdminHistory').addEventListener('click',loadHistoricalStats);$('reportSettings').innerHTML=reportSettingMarkup();$('settingHistory').addEventListener('change',()=>{if(!$('settingHistory').checked)$('adminHistory').classList.add('hidden');});$('moveDestination').addEventListener('change',()=> $('departureQuestion').classList.toggle('hidden',!isOutside($('moveDestination').value)));
+  document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&session){try{await loadAppSettings();if(appSettings.shifts_enabled)await refreshShift();}catch(e){console.error(e);}}});
+  setInterval(async()=>{if(session&&!document.hidden){try{const before=JSON.stringify(appSettings);await loadAppSettings();if(before!==JSON.stringify(appSettings)&&appSettings.shifts_enabled)await refreshShift();}catch(e){console.error('No se pudo actualizar la configuración global:',e);}}},30000);
+  $('childSearch').addEventListener('input',render);
+  $('groupChoice').addEventListener('change',()=> $('newGroupName').classList.toggle('hidden',$('groupChoice').value!=='__new__'));
   $('resetTestBtn').addEventListener('click',resetPrototype);
+  $('shiftAction').addEventListener('click',()=>{if(!appSettings.shifts_enabled)return;if(currentShift){$('shiftDialogTitle').textContent='Finalizar jornada';$('shiftDialogText').textContent='Selecciona la hora real a la que has terminado. Puedes corregirla si se te ha olvidado fichar en ese momento.';$('shiftTime').value=new Date().toTimeString().slice(0,5);$('shiftDialog').showModal();}else{$('shiftDialogTitle').textContent='Iniciar turno';$('shiftDialogText').textContent='¿A qué hora vuelves a trabajar?';$('shiftTime').value=new Date().toTimeString().slice(0,5);$('shiftDialog').showModal();}});
+  $('shiftForm').addEventListener('submit',e=>{e.preventDefault();saveShift(!currentShift);});
   $('undoBtn').addEventListener('click',undoLastAction);
 
   (async()=>{
@@ -638,8 +656,10 @@
       const {data}=await client.auth.getSession(); session=data.session;
       if(session){
         if(!worker){showLogin();return;}
-        $('activeWorker').textContent=worker;$('login').classList.add('hidden');
-        await fetchRemoteDays(); await loadDay(today()); subscribeRealtime();
+        workerId=sessionStorage.getItem('awaWorkerId')||null; adminUnlocked=sessionStorage.getItem('awaKidsAdminUnlocked')==='true';
+        if(!workerId) worker=await resolveWorkerIdentity(worker);
+        $('activeWorker').textContent=worker;$('login').classList.add('hidden');$('adminNav').classList.toggle('hidden',!adminUnlocked);$('reportSettings').innerHTML=reportSettingMarkup();
+        await loadAppSettings(); await fetchRemoteDays(); await loadDay(today()); subscribeRealtime(); if(workerId&&appSettings.shifts_enabled) await refreshShift();
       }else{showLogin();render();}
     }catch(e){console.error(e);showLogin();}
   })();
