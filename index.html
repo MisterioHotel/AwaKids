@@ -82,6 +82,11 @@
     .undo-toast button{border:1px solid #ffffff66;background:#fff;color:#087f7a;border-radius:9px;padding:8px 12px;font-weight:800;white-space:nowrap}
     .hidden{display:none!important}
 
+    .demo-ribbon{display:none;position:sticky;top:0;z-index:30;background:#a71919;color:#fff;text-align:center;padding:13px 16px;font-weight:900;font-size:clamp(13px,2.4vw,18px);letter-spacing:.04em;box-shadow:0 4px 16px #50000044;border-bottom:4px solid #650909}
+    body.demo-mode .demo-ribbon{display:block}
+    .mode-banner.demo{border:3px solid #b51f1f;background:#fff0f0;color:#8f1010}
+    .mode-banner.pending{border:3px solid #c47b17;background:#fff7e8;color:#75430b}
+    .demo-exit{background:#fff;color:#8f1010;border:2px solid #b51f1f}
     .admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.admin-panel{border:1px solid #b9ded9;background:#fff;border-radius:18px;padding:17px;margin:14px 0}.admin-panel h2{margin:0 0 12px;font-size:19px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{background:#f3faf9;border:1px solid #e0efed;border-radius:14px;padding:14px}.stat-number{font-size:29px;font-weight:800;color:#087f7a;line-height:1.15}.stat-label{font-size:12px;font-weight:800;margin-top:5px}.stat-detail{font-size:11px;color:#718381;margin-top:4px}.admin-section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.setting-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #edf3f2}.setting-row:last-child{border-bottom:0}.setting-row label{margin:0;flex:1}.setting-row small{display:block;color:var(--muted);font-size:11px;font-weight:500;line-height:1.45;margin-top:4px}.setting-check{width:20px;height:20px;accent-color:var(--teal);flex:none}.admin-chart{display:flex;align-items:flex-end;gap:5px;height:130px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.admin-chart-bar{flex:1;min-width:5px;background:#079f98;border-radius:5px 5px 0 0;position:relative}.admin-chart-bar span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap}.admin-chart-wrap{padding-bottom:25px;overflow-x:auto}.zone[data-zone="Fuera temporalmente"] .zone-head{background:#fff7e8}.zone[data-zone="Fuera definitivamente"] .zone-head{background:#f4f4f5}
     @media(max-width:760px){.admin-grid{grid-template-columns:1fr 1fr}.admin-panel{padding:13px}}
 
@@ -107,6 +112,7 @@
     </div>
   </div>
 
+  <div class="demo-ribbon" role="alert">⛔ MODO DEMOSTRACIÓN · NO SE REGISTRA NADA · NO USAR CON NIÑOS REALES ⛔</div>
   <div id="undoToast" class="undo-toast hidden" role="status"><span id="undoMessage">Acción registrada</span><button id="undoBtn" type="button">↶ Deshacer</button></div>
 
   <main class="app">
@@ -120,7 +126,7 @@
 
     <section id="modeBanner" class="mode-banner" aria-live="polite">
       <div><strong id="modeTitle">MODO PRUEBA</strong><p id="modeText">Actualmente no se están registrando niños oficialmente.</p></div>
-      <button class="btn primary" id="startDayBtn" type="button">Iniciar jornada</button>
+      <div class="actions"><button class="btn primary" id="startDayBtn" type="button">Iniciar jornada oficial</button><button class="btn demo-exit hidden" id="exitDemoBtn" type="button">Salir de demostración</button></div>
     </section>
     <div class="toolbar">
       <div class="day"><strong>Jornada</strong><input type="date" id="dayPicker"></div>
@@ -128,7 +134,8 @@
         <button class="btn primary" id="newEntry">＋ Nueva entrada</button>
         <button class="btn secondary" id="bulkMode">☑ Movimiento múltiple</button>
         <button class="btn secondary" id="exportBtn">⇩ Extraer registros</button>
-        <button class="btn danger" id="resetTestBtn" type="button">↻ Resetear Modo Prueba</button>
+        <button class="btn danger hidden" id="activateDemoBtn" type="button">⚠️ Activar modo demostración</button>
+        <button class="btn danger hidden" id="resetTestBtn" type="button">↻ Borrar datos de demostración</button>
       </div>
     </div>
 
@@ -140,7 +147,7 @@
     <section class="admin-panel hidden" id="adminHistory"><div class="history-head"><div><h2>📈 Estadísticas históricas</h2><div class="small muted">Comparativa de jornadas oficiales registradas.</div></div><button class="btn secondary" id="refreshAdminHistory" type="button">Actualizar</button></div><div id="adminHistoryContent" class="archive-list"><div class="archive-empty">Pulsa Actualizar para consultar las jornadas.</div></div></section>
     <div class="search-row"><input id="childSearch" type="search" placeholder="🔎 Buscar niño/a por nombre..." autocomplete="off"></div>
     <div class="bulkbar" id="bulkbar">
-      <div class="bulk-left"><strong>MODO PRUEBA si la jornada no está iniciada.</strong><br><span id="selectedCount">0</span> niños seleccionados</div>
+      <div class="bulk-left"><strong>SIMULACIÓN LOCAL · NO OFICIAL.</strong><br><span id="selectedCount">0</span> niños seleccionados</div>
       <div class="bulk-actions">
         <button class="btn soft" data-bulk="Parque">🌳 Parque</button>
         <button class="btn soft" data-bulk="Aula">🎨 Aula</button>
@@ -184,7 +191,7 @@
           <tbody id="historyBody"><tr><td colspan="5" class="muted">Todavía no hay movimientos.</td></tr></tbody>
         </table>
       </div>
-      <div class="footer-note">Los registros oficiales se guardan en Supabase y se sincronizan entre dispositivos. El modo prueba permanece únicamente en este navegador.</div>
+      <div class="footer-note">Los registros oficiales se guardan en Supabase. El modo demostración está aislado en este dispositivo y no se sincroniza.</div>
     </section>
   </main>
 
@@ -247,8 +254,16 @@
 
   const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
   const storeKey = 'awaKidsPrototype_v1';
+  const demoStoreKey = 'awaKidsDemo_v1';
+  let demoDb = {};
+  try {
+    const savedDemo = localStorage.getItem(demoStoreKey);
+    const legacyDemo = localStorage.getItem(storeKey);
+    demoDb = JSON.parse(savedDemo || legacyDemo || '{}') || {};
+    if (!savedDemo && legacyDemo) localStorage.setItem(demoStoreKey, JSON.stringify(demoDb));
+  } catch { demoDb = {}; }
   let db = {};
-  try { db = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { db = {}; }
+  let demoMode = false;
   let worker = sessionStorage.getItem('awaKidsWorker') || '';
   let session = null, day = today(), bulk = false, selected = new Set(), movingIds = [], editingId = null, draggedId = null, undoTimer = null;
   let remoteDayId = null, remoteMode = false, remoteDays = [], realtimeChannel = null, busy = false;
@@ -257,39 +272,34 @@
   const DEFAULT_SETTINGS=JSON.parse(JSON.stringify(appSettings));
   const reportSectionLabels={movements:'Entradas, movimientos y salidas',occupancy:'Recuento de niños por intervalos',names:'Nombres de niños presentes en cada intervalo',workers:'Animadores con actividad en cada tramo',shifts:'Fichajes y duración de turnos',summary:'Resumen de estadísticas de la jornada',zones:'Desglose de ocupación por Aula y Parque',graph:'Gráfica de ocupación'};
 
-  function save(){ localStorage.setItem(storeKey, JSON.stringify(db)); }
-  function getPrototypeData(){
-    try { return JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; }
-    catch { return {}; }
+  function save(){
+    if(demoMode){
+      demoDb = db;
+      localStorage.setItem(demoStoreKey, JSON.stringify(demoDb));
+    }
   }
+  function getPrototypeData(){ return demoDb || {}; }
   async function resetPrototype(){
+    if(!demoMode || !adminUnlocked){
+      alert('Solo una responsable puede restablecer los datos de demostración.');
+      return;
+    }
     const prototypeData=getPrototypeData();
     const dates=Object.values(prototypeData);
     const childCount=dates.reduce((sum,item)=>sum+(item?.children?.length||0),0);
     const eventCount=dates.reduce((sum,item)=>sum+(item?.events?.length||0),0);
     if(!childCount && !eventCount){
-      alert('No hay datos del Modo Prueba que borrar en este dispositivo.');
+      alert('No hay datos de demostración que borrar en este dispositivo.');
       return;
     }
-    const message=`Vas a borrar definitivamente TODOS los datos del Modo Prueba guardados en este dispositivo.\n\nNiños/as: ${childCount}\nMovimientos: ${eventCount}\nJornadas de prueba: ${dates.filter(item=>(item?.children?.length||0)||(item?.events?.length||0)).length}\n\nLos registros oficiales de Supabase NO se modificarán.\n\n¿Quieres continuar?`;
+    const message=`Vas a borrar definitivamente TODOS los datos del Modo Demostración guardados en este dispositivo.\\n\\nNiños/as: ${childCount}\\nMovimientos: ${eventCount}\\nJornadas de demostración: ${dates.filter(item=>(item?.children?.length||0)||(item?.events?.length||0)).length}\\n\\nLos registros oficiales de Supabase NO se modificarán.\\n\\n¿Quieres continuar?`;
     if(!confirm(message)) return;
-    localStorage.removeItem(storeKey);
-    db={}; selected.clear(); bulk=false;
-    $('undoToast').classList.add('hidden');
-    clearTimeout(undoTimer);
+    demoDb={}; db=demoDb; localStorage.removeItem(demoStoreKey); localStorage.removeItem(storeKey);
+    selected.clear(); bulk=false;
+    $('undoToast').classList.add('hidden'); clearTimeout(undoTimer);
     day=today(); $('dayPicker').value=day;
-    try{
-      await fetchRemoteDays();
-      await loadDay(today());
-      renderArchive();
-      alert('Modo Prueba restablecido. Se han eliminado los datos de simulación de este dispositivo. Los registros oficiales siguen intactos.');
-    }catch(error){
-      remoteDays=[]; remoteDayId=null; remoteMode=false;
-      if(!db[day]) db[day]={children:[],events:[],active:false,undoStack:[]};
-      render(); renderArchive();
-      alert('Los datos del Modo Prueba se han borrado de este dispositivo. No se ha podido actualizar la vista de los registros oficiales por un problema de conexión. Cuando recuperes la conexión, vuelve a cargar la aplicación.');
-      console.error('No se pudo recargar la jornada oficial tras resetear las pruebas:',error);
-    }
+    alert('Datos de demostración eliminados de este dispositivo. Los registros oficiales siguen intactos.');
+    await exitDemoMode(true);
   }
   function jornada(){ if(!db[day]) db[day]={children:[],events:[],active:false}; if(typeof db[day].active!=="boolean") db[day].active=false; (db[day].children||[]).forEach(c=>{if(c.zone==='Fuera')c.zone=c.departureType==='definitiva'?'Fuera definitivamente':'Fuera temporalmente';}); return db[day]; }
   function stamp(){ return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
@@ -351,6 +361,7 @@
     const d=new Date();d.setHours(hh,mm,0,0);return d.toISOString();
   }
   async function refreshShift(){
+    if(demoMode || !remoteMode){shiftRecords=[];currentShift=null;renderShift();renderAdminDashboard();return;}
     if(!appSettings.shifts_enabled){shiftRecords=[];currentShift=null;renderShift();renderAdminDashboard();return;}
     if(!workerId){currentShift=null;renderShift();return;}
     const {data,error}=await client.from('awa_shifts').select('*').eq('day_date',today()).order('started_at',{ascending:false});
@@ -379,6 +390,7 @@
     $('shiftHistory').innerHTML=shiftRecords.length?shiftRecords.map(r=>`<div class="archive-day"><div><strong>${esc(r.worker_name)}</strong><div class="small muted">${clock(r.started_at)} – ${r.ended_at?clock(r.ended_at):'En curso'}</div></div><span class="tag ${r.ended_at?'':'entry'}">${r.ended_at?'Finalizado':'En curso'}</span></div>`).join(''):'<div class="archive-empty">Todavía no hay turnos registrados.</div>';
   }
   async function saveShift(start){
+    if(demoMode || !remoteMode){alert('Los fichajes están desactivados en el modo demostración y mientras no haya una jornada oficial.');return;}
     const time=$('shiftTime').value;if(!time){alert('Indica una hora.');return;}
     setBusy(true);
     try{
@@ -439,6 +451,11 @@
   }
   async function loadDay(value){
     day=value; selected.clear(); bulk=false;
+    if(demoMode){
+      db=demoDb; remoteDayId=null; remoteMode=false; groups=[];
+      if(!db[value]) db[value]={children:[],events:[],active:false,undoStack:[]};
+      render(); return;
+    }
     const found=remoteDays.find(d=>d.day_date===value);
     if(found){
       const [{data:children,error:ce},{data:events,error:ee},{data:groupRows,error:ge}]=await Promise.all([
@@ -449,15 +466,16 @@
       if(ce) throw ce; if(ee) throw ee; if(ge) throw ge; groups=groupRows||[];
       const mapped=(children||[]).map(mapChild), names={}; mapped.forEach(c=>names[c.id]=c.name);
       const ev=(events||[]).map(e=>mapEvent(e,names));
-      db[value]={children:mapped,events:ev,active:found.status==='active',undoStack:[]};
-      remoteDayId=found.id; remoteMode=true;
+      db={}; db[value]={children:mapped,events:ev,active:found.status==='active',undoStack:[]};
+      remoteDayId=found.id; remoteMode=true; demoMode=false;
     }else{
-      remoteDayId=null; remoteMode=false; groups=[];
-      if(!db[value]) db[value]={children:[],events:[],active:false,undoStack:[]};
+      remoteDayId=null; remoteMode=false; demoMode=false; groups=[]; db={};
+      db[value]={children:[],events:[],active:false,undoStack:[]};
     }
     render();
   }
   async function refreshAll(){
+    if(demoMode) return;
     await fetchRemoteDays();
     await loadDay(day);
     renderArchive();
@@ -470,17 +488,35 @@
     try{
       const {data,error}=await client.auth.signInWithPassword({email:SHARED_EMAIL,password});
       if(error) throw error;
-      session=data.session; const resolvedName=await resolveWorkerIdentity(name); setWorker(resolvedName); $('accessPassword').value='';
-      const adminKey=$('adminAccessKey').value; $('adminAccessKey').value=''; adminUnlocked=false; if(adminKey){const {data:isAdmin,error:adminErr}=await client.rpc('awa_admin_verify',{p_secret:adminKey});if(adminErr)throw adminErr;if(isAdmin){adminUnlocked=true;sessionStorage.setItem('awaKidsAdminUnlocked','true');}else{sessionStorage.removeItem('awaKidsAdminUnlocked');alert('La clave de responsable no coincide. Has entrado con permisos de animador.');}}else{sessionStorage.removeItem('awaKidsAdminUnlocked');}
-      $('adminNav').classList.toggle('hidden',!adminUnlocked); await loadAppSettings(); $('reportSettings').innerHTML=reportSettingMarkup(); applyAppSettings();
-      await fetchRemoteDays(); await loadDay(today());
-      subscribeRealtime(); if(appSettings.shifts_enabled)await refreshShift();
+      session=data.session;
+      const adminKey=$('adminAccessKey').value; $('adminAccessKey').value=''; adminUnlocked=false;
+      if(adminKey){
+        const {data:isAdmin,error:adminErr}=await client.rpc('awa_admin_verify',{p_secret:adminKey});
+        if(adminErr)throw adminErr;
+        if(isAdmin){adminUnlocked=true;sessionStorage.setItem('awaKidsAdminUnlocked','true');}
+        else{sessionStorage.removeItem('awaKidsAdminUnlocked');alert('La clave de responsable no coincide. Has entrado con permisos de animador.');}
+      }else{sessionStorage.removeItem('awaKidsAdminUnlocked');}
+      await loadAppSettings();
+      await fetchRemoteDays();
+      const officialToday=remoteDays.find(d=>d.day_date===today());
+      let resolvedName=name;
+      if(officialToday){
+        resolvedName=await resolveWorkerIdentity(name);
+      }else{
+        workerId=null; sessionStorage.removeItem('awaWorkerId');
+      }
+      setWorker(resolvedName); $('accessPassword').value='';
+      $('adminNav').classList.toggle('hidden',!adminUnlocked);
+      $('reportSettings').innerHTML=reportSettingMarkup(); applyAppSettings();
+      await loadDay(today());
+      subscribeRealtime();
+      if(remoteMode && appSettings.shifts_enabled)await refreshShift();
     }catch(e){notifyError(e,'No se ha podido iniciar sesión');}
     finally{setBusy(false);}
   }
   async function logout(){
     if(realtimeChannel) await client.removeChannel(realtimeChannel);
-    await client.auth.signOut(); session=null; remoteDayId=null; remoteMode=false; worker='';adminUnlocked=false;sessionStorage.removeItem('awaKidsAdminUnlocked');sessionStorage.removeItem('awaKidsWorker'); showLogin();
+    await client.auth.signOut(); session=null; remoteDayId=null; remoteMode=false; demoMode=false; db={}; worker='';adminUnlocked=false;sessionStorage.removeItem('awaKidsAdminUnlocked');sessionStorage.removeItem('awaKidsWorker'); showLogin();
   }
   function subscribeRealtime(){
     if(realtimeChannel) client.removeChannel(realtimeChannel);
@@ -492,6 +528,7 @@
       .subscribe();
   }
   async function beginDay(){
+    if(demoMode){alert('Sal primero del modo demostración para iniciar una jornada oficial.');return;}
     if(day!==today()){alert('Solo puedes iniciar la jornada de hoy.');return;}
     if(!session){alert('Inicia sesión primero.');return;}
     if(remoteMode && jornada().active){alert('La jornada ya está iniciada.');return;}
@@ -506,29 +543,79 @@
     }catch(e){notifyError(e,'No se ha podido iniciar la jornada');}
     finally{setBusy(false);}
   }
+  async function activateDemoMode(){
+    if(!adminUnlocked){alert('Solo una responsable puede activar el modo demostración.');return;}
+    if(day!==today()){alert('La demostración solo se puede activar desde la jornada de hoy.');return;}
+    const secret=prompt('Verificación de responsable: introduce de nuevo tu clave.');
+    if(!secret)return;
+    setBusy(true);
+    try{
+      const {data:valid,error}=await client.rpc('awa_admin_verify',{p_secret:secret});
+      if(error)throw error;
+      if(!valid){alert('La clave de responsable no es correcta. No se ha activado la demostración.');return;}
+      const phrase=prompt('ATENCIÓN: la demostración no registra nada en Supabase.\\n\\nPara continuar, escribe exactamente: DEMOSTRACION');
+      if(phrase!=='DEMOSTRACION'){alert('No se ha activado el modo demostración.');return;}
+      if(!confirm('Se abrirá una simulación aislada en este dispositivo.\\n\\nLos datos oficiales permanecerán intactos, pero esta pantalla dejará de mostrar la jornada oficial hasta que la responsable salga de la demostración.\\n\\n¿Continuar?'))return;
+      demoMode=true; db=demoDb; remoteMode=false; remoteDayId=null; day=today();
+      if(!db[day])db[day]={children:[],events:[],active:false,undoStack:[]};
+      selected.clear();bulk=false;currentShift=null;shiftRecords=[];
+      ['adminDashboard','adminSettings','adminHistory'].forEach(id=>$(id).classList.add('hidden'));
+      if(realtimeChannel){await client.removeChannel(realtimeChannel);realtimeChannel=null;}
+      $('dayPicker').value=day;render();
+      alert('MODO DEMOSTRACIÓN ACTIVADO. La franja roja permanecerá visible y ningún movimiento se enviará a Supabase.');
+    }catch(e){notifyError(e,'No se ha podido activar el modo demostración');}
+    finally{setBusy(false);}
+  }
+  async function exitDemoMode(afterReset=false){
+    if(!demoMode)return;
+    if(!adminUnlocked&&!afterReset){alert('Solo una responsable puede salir del modo demostración.');return;}
+    if(!afterReset){
+      const phrase=prompt('Para volver a la aplicación normal, escribe exactamente: VOLVER A JORNADA REAL');
+      if(phrase!=='VOLVER A JORNADA REAL'){alert('Sigues en modo demostración. No se ha cambiado nada.');return;}
+      if(!confirm('Se abandonará la simulación y se volverá a consultar la jornada oficial de hoy. ¿Continuar?'))return;
+    }
+    demoMode=false;db={};selected.clear();bulk=false;
+    try{
+      await fetchRemoteDays();
+      await loadDay(today());
+      subscribeRealtime();
+      if(remoteMode&&appSettings.shifts_enabled)await refreshShift();
+      alert(remoteMode?'Has salido de la demostración. La jornada oficial vuelve a estar visible.':'Has salido de la demostración. La jornada oficial todavía no se ha iniciado.');
+    }catch(e){notifyError(e,'No se ha podido volver a la vista oficial');}
+  }
+
   function renderArchive(){
-    const localDates=Object.keys(db).filter(v=>v<today() && db[v] && ((db[v].events||[]).length||(db[v].children||[]).length));
+    const localDates=demoMode?Object.keys(demoDb).filter(v=>v<today() && demoDb[v] && ((demoDb[v].events||[]).length||(demoDb[v].children||[]).length)):[];
     const remotes=remoteDays.filter(d=>d.day_date<today());
     const all=[...new Set([...remotes.map(d=>d.day_date),...localDates])].sort((a,b)=>b.localeCompare(a));
     $('archiveCount').textContent=`${all.length} ${all.length===1?'jornada':'jornadas'}`;
     $('archiveList').innerHTML=all.length?all.map(value=>{
-      const rd=remoteDays.find(d=>d.day_date===value), local=db[value], data=rd?null:local;
+      const rd=remoteDays.find(d=>d.day_date===value), local=demoDb[value], data=rd?null:local;
       const count=rd?'Jornada sincronizada':`${(data?.events||[]).length} movimientos`;
-      const label=rd?'Jornada oficial':(data?.active?'Jornada oficial local':'Modo prueba local');
+      const label=rd?'Jornada oficial':'Demostración local · no oficial';
       return `<div class="archive-day"><div><strong>${esc(formatDay(value))}</strong><div class="small muted">${label} · ${count}</div></div><button type="button" class="btn secondary" data-view-day="${value}">Consultar</button></div>`;
     }).join(''):'<div class="archive-empty">Todavía no hay jornadas anteriores guardadas.</div>';
     $('archiveList').querySelectorAll('[data-view-day]').forEach(button=>button.addEventListener('click',async()=>{try{await loadDay(button.dataset.viewDay);$('dayNotice').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){notifyError(e,'No se ha podido consultar la jornada');}}));
   }
   function render(){
     const data=jornada();
-    const official=!!data.active, isToday=day===today(), editable=isToday;
+    const official=!!remoteMode, isToday=day===today(), pending=!official&&!demoMode, editable=isToday&&(demoMode||(official&&data.active));
     $('modeBanner').classList.toggle('official',official&&isToday);
-    $('modeTitle').textContent=!isToday?'CONSULTA DE JORNADA ANTERIOR':official?'JORNADA OFICIAL ACTIVADA':'MODO PRUEBA';
-    $('modeText').textContent=!isToday?`Estás consultando el ${formatDay(day)}. Esta jornada es de solo lectura.`:official?'Registro oficial activo. Los movimientos se guardan y sincronizan en la nube.':'Los datos de prueba se guardan únicamente en este dispositivo y no se envían a Supabase.';
-    $('startDayBtn').classList.toggle('hidden',official||!isToday);
-    $('entryModeWarning').innerHTML=official?'<strong>JORNADA OFICIAL:</strong> esta entrada quedará guardada en la nube.':'<strong>MODO PRUEBA:</strong> esta entrada solo se guarda en este dispositivo.';
-    $('moveModeWarning').innerHTML=official?'<strong>JORNADA OFICIAL:</strong> este movimiento quedará guardado en la nube.':'<strong>MODO PRUEBA:</strong> este movimiento solo se guarda en este dispositivo.';
-    $('undoBtn').disabled=remoteMode;
+    $('modeBanner').classList.toggle('demo',demoMode&&isToday);
+    $('modeBanner').classList.toggle('pending',pending&&isToday);
+    document.body.classList.toggle('demo-mode',demoMode);
+    $('modeTitle').textContent=!isToday?'CONSULTA DE JORNADA ANTERIOR':demoMode?'MODO DEMOSTRACIÓN · NO OFICIAL':official?(data.active?'JORNADA OFICIAL ACTIVADA':'JORNADA OFICIAL CERRADA'):'JORNADA NO INICIADA';
+    $('modeText').textContent=!isToday?`Estás consultando el ${formatDay(day)}. Esta jornada es de solo lectura.`:demoMode?'SIMULACIÓN LOCAL. Nada de lo que hagas aquí se registra ni se sincroniza. No introduzcas niños reales.':official?(data.active?'Registro oficial activo. Los movimientos se guardan y sincronizan en la nube.':'Esta jornada oficial está cerrada y solo se puede consultar.'):'Todavía no se está registrando nada. Inicia la jornada oficial antes de recibir o mover niños. Si solo quieres enseñar la aplicación, pide a una responsable que active el modo demostración.';
+    $('startDayBtn').classList.toggle('hidden',official||demoMode||!isToday);
+    $('activateDemoBtn').classList.toggle('hidden',!adminUnlocked||demoMode||!isToday);
+    $('exitDemoBtn').classList.toggle('hidden',!adminUnlocked||!demoMode);
+    $('resetTestBtn').classList.toggle('hidden',!demoMode||!adminUnlocked);
+    $('shiftBar').classList.toggle('hidden',demoMode||!official||!appSettings.shifts_enabled);
+    $('shiftHistoryPanel').classList.toggle('hidden',demoMode||!official||!appSettings.shifts_enabled);
+    $('adminNav').classList.toggle('hidden',!adminUnlocked||demoMode);
+    $('entryModeWarning').innerHTML=demoMode?'<strong>SIMULACIÓN:</strong> esta entrada solo se guarda en este dispositivo. No uses nombres de niños reales.':official?'<strong>JORNADA OFICIAL:</strong> esta entrada quedará guardada en la nube.':'<strong>JORNADA NO INICIADA:</strong> no se puede registrar ninguna entrada todavía.';
+    $('moveModeWarning').innerHTML=demoMode?'<strong>SIMULACIÓN:</strong> este movimiento solo se guarda en este dispositivo. No uses niños reales.':official?'<strong>JORNADA OFICIAL:</strong> este movimiento quedará guardado en la nube.':'<strong>JORNADA NO INICIADA:</strong> no se pueden mover niños todavía.';
+    $('undoBtn').disabled=remoteMode||pending;
     $('undoMessage').textContent=remoteMode?'Los registros oficiales no se pueden deshacer':'Acción registrada';
     ['Parque','Aula','Fuera temporalmente','Fuera definitivamente'].forEach(zone=>{
       const query=($('childSearch')?.value||'').trim().toLocaleLowerCase('es'); const list=data.children.filter(c=>c.zone===zone && (!query || c.name.toLocaleLowerCase('es').includes(query) || (c.description||'').toLocaleLowerCase('es').includes(query))); $('count-'+zoneKey(zone)).textContent=list.length;
@@ -550,9 +637,9 @@
       const time=new Date(ev.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
       return `<tr><td>${time}</td><td><strong>${esc(ev.childName)}</strong></td><td><span class="tag ${kindClass}">${esc(ev.kind)}</span>${ev.mode==='prueba'?'<span class="test-stamp">PRUEBA · NO OFICIAL</span>':''}${ev.note?`<div class="small muted">${esc(ev.note)}</div>`:''}</td><td>${zone}</td><td>${esc(ev.actor)}</td></tr>`;
     }).join(''):'<tr><td colspan="5" class="muted">Todavía no hay movimientos.</td></tr>';
-    $('dayNotice').textContent=(day===today()?`Jornada de hoy · ${formatDay(day)}`:`Consultando jornada del ${formatDay(day)}`)+(official?' · REGISTRO OFICIAL EN LA NUBE':' · MODO PRUEBA: NO OFICIAL');
-    $('dayPicker').value=day; $('bulkbar').classList.toggle('show',bulk); $('bulkMode').textContent=bulk?'✓ Selección activada':'☑ Movimiento múltiple'; $('selectedCount').textContent=selected.size;
-    $('newEntry').disabled=!editable; $('bulkMode').disabled=!editable; renderArchive(); if(adminUnlocked)renderAdminDashboard();
+    $('dayNotice').textContent=(day===today()?`Jornada de hoy · ${formatDay(day)}`:`Consultando jornada del ${formatDay(day)}`)+(demoMode?' · DEMOSTRACIÓN LOCAL / NO OFICIAL':official?' · REGISTRO OFICIAL EN LA NUBE':' · JORNADA NO INICIADA / SIN REGISTROS');
+    $('dayPicker').value=day; $('bulkbar').classList.toggle('show',bulk&&editable); $('bulkMode').textContent=bulk?'✓ Selección activada':'☑ Movimiento múltiple'; $('selectedCount').textContent=selected.size;
+    $('newEntry').disabled=!editable; $('bulkMode').disabled=!editable; $('exportBtn').disabled=!editable; renderArchive(); if(adminUnlocked&&!demoMode)renderAdminDashboard();
   }
   function toggleSelect(id){selected.has(id)?selected.delete(id):selected.add(id);render();}
   function openMove(ids){
@@ -563,10 +650,11 @@
     $('moveDestination').value=single?(children[0].zone==='Parque'?'Aula':'Parque'):'Aula';$('moveDialog').showModal();
   }
   async function applyMove(ids,destination){
+    if(!demoMode&&!remoteMode){alert('La jornada todavía no está iniciada. No se ha registrado ningún movimiento.');return 0;}
     if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');return 0;}
     if(isOutside(destination)){const choice=destination==='Fuera definitivamente'?'definitiva':'temporal';const question=choice==='temporal'?'¿La persona adulta confirma que volverá a traer al niño/a?':'¿La persona adulta confirma que se marcha definitivamente del restaurante con el niño/a?';if(!confirm(`IMPORTANTE: antes de registrar la salida, pregunta si van a volver a traer al niño/a o si se marchan definitivamente.\n\n${question}`))return 0;}
     const data=jornada();let changed=0,changes=[];const targetDbZone=dbZone(destination),departureType=isOutside(destination)?(destination==='Fuera definitivamente'?'definitiva':'temporal'):null;
-    if(remoteMode){setBusy(true);try{for(const id of ids){const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)continue;const {error}=await client.rpc('awa_move_child_extended',{p_child_id:id,p_to_zone:targetDbZone,p_departure_type:departureType,p_worker_name:worker});if(error)throw error;changed++;}await loadDay(today());}catch(e){notifyError(e,'No se ha podido registrar el movimiento');}finally{setBusy(false);}}
+    if(remoteMode){setBusy(true);try{for(const id of ids){const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)continue;const {error}=await client.rpc('awa_move_child_extended',{p_child_id:id,p_departure_type:departureType,p_to_zone:targetDbZone,p_worker_name:worker});if(error)throw error;changed++;}await loadDay(today());}catch(e){notifyError(e,'No se ha podido registrar el movimiento');}finally{setBusy(false);}}
     else{ids.forEach(id=>{const c=data.children.find(x=>x.id===id);if(!c||c.zone===destination)return;const from=c.zone;c.zone=destination;c.departureType=departureType;localRecord(c,isOutside(destination)?'Salida':isOutside(from)?'Reingreso':'Movimiento',from,destination);changes.push({childId:c.id,beforeZone:from,afterZone:destination});changed++;});if(changes.length)addUndoAction(changes.length===1?'Movimiento registrado':'Movimiento múltiple registrado',changes);selected.clear();bulk=false;save();render();}
     selected.clear();bulk=false;return changed;
   }
@@ -575,11 +663,12 @@
     editingId=child.id;$('editName').value=child.name;$('editDescription').value=child.description||'';$('editPhone').value=child.phone||'';$('editTop').value=child.top||'#ffffff';$('editBottom').value=child.bottom||'#ffffff';$('editDialog').showModal();
   }
   async function exportRecords(){
+    if(!remoteMode&&!demoMode){alert('No hay una jornada iniciada. No se puede generar un informe oficial.');return;}
     const data=jornada(),rows=[...data.events].sort((a,b)=>a.time.localeCompare(b.time));
     if(!rows.length){alert('Esta jornada todavía no tiene movimientos.');return;}
     const win=window.open('','_blank');if(!win){alert('Permite las ventanas emergentes para generar el documento.');return;}
-    const settings=appSettings,sections=settings.report_sections||{},interval=Math.max(1,Number(settings.interval_minutes)||10),logo='https://i.postimg.cc/C1N4CMCB/images-%2843%29.jpg',dateLabel=formatDay(day),status=data.active?'JORNADA OFICIAL':'MODO PRUEBA · NO OFICIAL';
-    let shiftsForDay=[];if(settings.shifts_enabled){const {data:shiftData,error}=await client.from('awa_shifts').select('*').eq('day_date',day).order('started_at',{ascending:true});if(!error)shiftsForDay=shiftData||[];}
+    const settings=appSettings,sections=settings.report_sections||{},interval=Math.max(1,Number(settings.interval_minutes)||10),logo='https://i.postimg.cc/C1N4CMCB/images-%2843%29.jpg',dateLabel=formatDay(day),status=demoMode?'MODO DEMOSTRACIÓN · DATOS LOCALES NO OFICIALES':remoteMode?'JORNADA OFICIAL':'JORNADA NO INICIADA';
+    let shiftsForDay=[];if(remoteMode&&!demoMode&&settings.shifts_enabled){const {data:shiftData,error}=await client.from('awa_shifts').select('*').eq('day_date',day).order('started_at',{ascending:true});if(!error)shiftsForDay=shiftData||[];}
     const chronological=[...rows].sort((a,b)=>new Date(a.time)-new Date(b.time)),cuts=calculateOccupancy(chronological,interval),children=data.children||[],uniqueChildren=new Set(children.map(c=>c.id||c.name)).size,peak=cuts.reduce((m,x)=>Math.max(m,x.count),0),peakTimes=cuts.filter(x=>x.count===peak&&peak>0).map(x=>new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));
     const movementRows=rows.map(e=>{const time=new Date(e.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),zone=e.kind==='Entrada'?`Entrada en ${e.to}`:e.kind==='Salida'?`Salida desde ${e.from} → ${e.to||'Fuera'}`:e.kind==='Corrección'?(e.to==='Entrada anulada'?'Entrada anulada':`Restituido en ${e.to}`):`${e.from} → ${e.to}`;return `<tr><td>${time}</td><td><strong>${esc(e.childName)}</strong></td><td>${esc(e.kind)}${e.mode==='prueba'?' · MODO PRUEBA / NO OFICIAL':''}${e.note?' · '+esc(e.note):''}</td><td>${esc(zone)}</td><td>${esc(e.actor||'—')}</td></tr>`;}).join('');
     const hourlyRows=cuts.map((cut,i)=>{const names=[...cut.names].sort((a,b)=>a.localeCompare(b,'es'));const next=cuts[i+1]?.time??(cut.time+interval*60000);const actors=[...new Set(chronological.filter(e=>{const t=new Date(e.time).getTime();return t>=cut.time&&t<next&&e.actor;}).map(e=>e.actor))];const zonesAtCut=new Map();for(const e of chronological){if(new Date(e.time).getTime()>cut.time)break;const id=e.childId||e.childName;if(e.kind==='Entrada'||e.kind==='Movimiento'||e.kind==='Reingreso'){if(!isOutside(e.to))zonesAtCut.set(id,e.to);}else if(e.kind==='Salida'||(e.kind==='Corrección'&&isOutside(e.to)))zonesAtCut.delete(id);}const aula=[...zonesAtCut.values()].filter(x=>x==='Aula').length,parque=[...zonesAtCut.values()].filter(x=>x==='Parque').length;return `<tr><td><strong>${new Date(cut.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</strong></td><td class="number">${cut.count}</td>${sections.names!==false?`<td>${names.length?names.map(esc).join(', '):'<span class="muted">Ningún niño/a</span>'}</td>`:''}${sections.zones!==false?`<td>${aula} Aula · ${parque} Parque</td>`:''}${sections.workers!==false?`<td>${actors.length?actors.map(esc).join(', '):'<span class="muted">Sin registros en el tramo</span>'}</td>`:''}</tr>`;}).join('');
@@ -596,6 +685,8 @@
   }
 
   $('startDayBtn').addEventListener('click',()=>{$('startDayQuestion').textContent=`¿Está seguro de que desea iniciar la jornada de hoy, ${formatDay(day)}?`; $('startDayDialog').showModal();});
+  $('activateDemoBtn').addEventListener('click',activateDemoMode);
+  $('exitDemoBtn').addEventListener('click',()=>exitDemoMode(false));
   $('confirmStartDay').addEventListener('click',beginDay);
   $('startBtn').addEventListener('click',login);
   $('worker').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click();});
@@ -603,7 +694,7 @@
   $('changeWorker').addEventListener('click',showLogin);
   $('dayPicker').addEventListener('change',async e=>{try{await loadDay(e.target.value||today());}catch(err){notifyError(err,'No se ha podido cambiar de jornada');}});
   $('dayPicker').max=today();
-  $('newEntry').addEventListener('click',()=>{if(day!==today()){alert('Solo puedes registrar entradas en la jornada de hoy.');return;}$('entryForm').reset();$('newGroupName').classList.add('hidden');$('groupChoice').innerHTML='<option value="">Sin grupo</option><option value="__new__">＋ Crear un grupo nuevo para estos niños</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');$('entryDialog').showModal();});
+  $('newEntry').addEventListener('click',()=>{if(!remoteMode&&!demoMode){alert('La jornada no está iniciada. No se pueden registrar entradas.');return;}if(day!==today()){alert('Solo puedes registrar entradas en la jornada de hoy.');return;}$('entryForm').reset();$('newGroupName').classList.add('hidden');$('groupChoice').innerHTML='<option value="">Sin grupo</option><option value="__new__">＋ Crear un grupo nuevo para estos niños</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');$('entryDialog').showModal();});
   $('entryForm').addEventListener('submit',async e=>{
     e.preventDefault();if(day!==today()){alert('Las jornadas anteriores son de solo lectura.');$('entryDialog').close();return;}
     const names=$('names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;
@@ -646,7 +737,7 @@
   $('childSearch').addEventListener('input',render);
   $('groupChoice').addEventListener('change',()=> $('newGroupName').classList.toggle('hidden',$('groupChoice').value!=='__new__'));
   $('resetTestBtn').addEventListener('click',resetPrototype);
-  $('shiftAction').addEventListener('click',()=>{if(!appSettings.shifts_enabled)return;if(currentShift){$('shiftDialogTitle').textContent='Finalizar jornada';$('shiftDialogText').textContent='Selecciona la hora real a la que has terminado. Puedes corregirla si se te ha olvidado fichar en ese momento.';$('shiftTime').value=new Date().toTimeString().slice(0,5);$('shiftDialog').showModal();}else{$('shiftDialogTitle').textContent='Iniciar turno';$('shiftDialogText').textContent='¿A qué hora vuelves a trabajar?';$('shiftTime').value=new Date().toTimeString().slice(0,5);$('shiftDialog').showModal();}});
+  $('shiftAction').addEventListener('click',()=>{if(demoMode||!remoteMode){alert('Los fichajes solo están disponibles en una jornada oficial.');return;}if(!appSettings.shifts_enabled)return;if(currentShift){$('shiftDialogTitle').textContent='Finalizar jornada';$('shiftDialogText').textContent='Selecciona la hora real a la que has terminado. Puedes corregirla si se te ha olvidado fichar en ese momento.';$('shiftTime').value=new Date().toTimeString().slice(0,5);$('shiftDialog').showModal();}else{$('shiftDialogTitle').textContent='Iniciar turno';$('shiftDialogText').textContent='¿A qué hora vuelves a trabajar?';$('shiftTime').value=new Date().toTimeString().slice(0,5);$('shiftDialog').showModal();}});
   $('shiftForm').addEventListener('submit',e=>{e.preventDefault();saveShift(!currentShift);});
   $('undoBtn').addEventListener('click',undoLastAction);
 
@@ -656,10 +747,15 @@
       const {data}=await client.auth.getSession(); session=data.session;
       if(session){
         if(!worker){showLogin();return;}
-        workerId=sessionStorage.getItem('awaWorkerId')||null; adminUnlocked=sessionStorage.getItem('awaKidsAdminUnlocked')==='true';
-        if(!workerId) worker=await resolveWorkerIdentity(worker);
+        workerId=sessionStorage.getItem('awaWorkerId')||null;
+        adminUnlocked=sessionStorage.getItem('awaKidsAdminUnlocked')==='true';
+        await loadAppSettings();
+        await fetchRemoteDays();
+        const officialToday=remoteDays.find(d=>d.day_date===today());
+        if(!officialToday){workerId=null;sessionStorage.removeItem('awaWorkerId');}
+        else if(!workerId){worker=await resolveWorkerIdentity(worker);}
         $('activeWorker').textContent=worker;$('login').classList.add('hidden');$('adminNav').classList.toggle('hidden',!adminUnlocked);$('reportSettings').innerHTML=reportSettingMarkup();
-        await loadAppSettings(); await fetchRemoteDays(); await loadDay(today()); subscribeRealtime(); if(workerId&&appSettings.shifts_enabled) await refreshShift();
+        await loadDay(today()); subscribeRealtime(); if(remoteMode&&workerId&&appSettings.shifts_enabled)await refreshShift();
       }else{showLogin();render();}
     }catch(e){console.error(e);showLogin();}
   })();
